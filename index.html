@@ -7,780 +7,416 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #0b1120;
-      --card: #111827;
-      --card-2: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: #334155;
-      --accent: #38bdf8;
-      --primary: #2563eb;
-      --success: #16a34a;
-      --danger: #dc2626;
-      --warn: #f59e0b;
+      --bg: #0b1120; --card: #111827; --card-2: #1e293b;
+      --text: #f8fafc; --muted: #94a3b8; --border: #334155;
+      --accent: #38bdf8; --primary: #2563eb; --success: #16a34a; --warn: #f59e0b;
     }
     [data-theme="light"] {
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --card-2: #e2e8f0;
-      --text: #0f172a;
-      --muted: #475569;
-      --border: #cbd5e1;
-      --accent: #0284c7;
-      --primary: #1d4ed8;
-      --success: #15803d;
-      --danger: #b91c1c;
-      --warn: #d97706;
+      --bg: #f1f5f9; --card: #ffffff; --card-2: #e2e8f0;
+      --text: #0f172a; --muted: #475569; --border: #cbd5e1;
+      --accent: #0284c7; --primary: #1d4ed8; --success: #15803d; --warn: #d97706;
     }
     * { box-sizing: border-box; }
     body {
-      margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      transition: background 0.2s, color 0.2s;
+      margin: 0; font-family: system-ui, sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100vh;
+      display: flex; flex-direction: column;
     }
-    .app { max-width: 960px; margin: auto; padding: 12px 14px 40px; }
+    .page { max-width: 680px; width: 100%; margin: 0 auto; flex: 1; display: flex; flex-direction: column; padding: 0 12px 16px; }
 
-    /* Top Bar */
+    /* Compact Top Bar: Menu top-left, Wallet & Order History inside top bar */
     .topbar {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      background: var(--card); border: 1px solid var(--border);
-      padding: 10px 12px; border-radius: 12px; position: sticky; top: 8px; z-index: 20;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      background: var(--card); border-bottom: 1px solid var(--border);
+      padding: 8px 10px; position: sticky; top: 0; z-index: 20;
     }
-    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 15px; }
-    .logo-box {
-      width: 34px; height: 34px; border-radius: 8px;
+    .top-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .logo-sm {
+      width: 26px; height: 26px; border-radius: 6px; flex-shrink: 0;
       background: linear-gradient(135deg, #2563eb, #06b6d4);
-      color: #fff; display: grid; place-items: center; font-weight: 900;
+      color: #fff; font-weight: 800; font-size: 12px; display: grid; place-items: center;
     }
-    .top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    button {
-      border: none; border-radius: 8px; padding: 8px 12px;
-      font-weight: 700; cursor: pointer; font-size: 13px;
-    }
-    .icon-btn { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    .brand-title { font-weight: 800; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .top-right { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    button { border: none; border-radius: 7px; padding: 6px 9px; font-weight: 700; cursor: pointer; font-size: 12px; }
+    .btn-ghost { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-success { background: var(--success); color: #fff; }
-    .btn-danger { background: var(--danger); color: #fff; }
     .btn-warn { background: var(--warn); color: #0f172a; }
 
-    /* Marquee */
-    .marquee-wrap {
-      margin-top: 10px; background: var(--card); border: 1px solid var(--border);
-      border-radius: 10px; padding: 8px 12px; overflow: hidden; white-space: nowrap;
+    /* Marquee right below top bar */
+    .marquee {
+      margin-top: 8px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 10px; overflow: hidden; white-space: nowrap;
     }
-    .marquee-text {
+    .marquee span {
       display: inline-block; padding-left: 100%;
-      animation: scrollText 18s linear infinite; font-size: 13px; color: var(--accent); font-weight: 600;
+      animation: marqueeAnim 18s linear infinite; font-size: 12px; color: var(--accent); font-weight: 600;
     }
-    @keyframes scrollText {
+    @keyframes marqueeAnim {
       0% { transform: translateX(0); }
       100% { transform: translateX(-200%); }
     }
 
-    /* Drawer Menu */
-    .drawer-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 40; display: none;
-    }
-    .drawer-backdrop.open { display: block; }
-    .drawer {
-      position: fixed; top: 0; right: -360px; width: 340px; max-width: 92vw; height: 100vh;
-      background: var(--card); border-left: 1px solid var(--border);
-      z-index: 50; padding: 16px; overflow-y: auto; transition: right 0.25s;
-    }
-    .drawer.open { right: 0; }
-    .drawer-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-
-    /* Cards & Layout */
-    .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 12px; padding: 14px; margin-top: 12px;
-    }
+    /* Banner below marquee */
     .banner {
-      background: linear-gradient(135deg, rgba(37,99,235,0.25), rgba(6,182,212,0.18));
-      border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-top: 12px;
-    }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-    .game-card {
-      background: var(--card-2); border: 1px solid var(--border);
-      border-radius: 12px; padding: 14px; cursor: pointer;
-    }
-    .game-card:hover { border-color: var(--accent); }
-    .muted { color: var(--muted); font-size: 13px; }
-    .wallet-box {
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
-      background: var(--card-2); padding: 12px; border-radius: 10px; margin-top: 10px;
-    }
-    .wallet-amt { font-size: 20px; font-weight: 800; color: var(--accent); }
-
-    /* Member Card */
-    .member-card {
-      background: linear-gradient(135deg, #1e3a8a, #0f172a);
-      color: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px; border: 1px solid #3b82f6;
-    }
-    .tier-pill {
-      display: inline-block; padding: 3px 8px; border-radius: 999px;
-      font-size: 11px; background: rgba(255,255,255,0.16); margin-top: 6px;
+      margin-top: 10px; padding: 14px; border-radius: 10px;
+      background: linear-gradient(135deg, rgba(37,99,235,0.25), rgba(6,182,212,0.16));
+      border: 1px solid var(--border);
     }
 
-    /* Support */
-    .support-item {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 8px 10px; background: var(--card-2); border-radius: 8px; margin-bottom: 8px; font-size: 13px;
+    /* Select Game below banner */
+    .section-label { margin: 14px 0 8px; font-size: 13px; font-weight: 700; color: var(--muted); }
+    .game-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .game-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px; cursor: pointer; text-align: left;
     }
-    .status-active { color: #22c55e; font-weight: 700; }
-    .status-offline { color: #ef4444; font-weight: 700; }
+    .game-box:hover { border-color: var(--accent); }
 
-    input, select {
-      width: 100%; padding: 9px 10px; margin: 5px 0 10px; border-radius: 8px;
-      border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 14px;
+    /* Open space below Select Game */
+    .open-space { flex: 1; min-height: 90px; }
+
+    /* Footer Copyright at bottom */
+    .copyright {
+      text-align: center; font-size: 11.5px; color: var(--muted);
+      padding-top: 12px; border-top: 1px solid var(--border); margin-top: 16px;
     }
-    table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
-    th, td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left; }
-    .table-wrap { overflow-x: auto; }
-    .badge { padding: 3px 7px; border-radius: 5px; font-size: 11px; background: var(--card-2); display: inline-block; }
+
+    /* Modal / Drawer / Panels */
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-top: 10px; }
     .hidden { display: none; }
-    .role-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
-    .pill-tab { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
-    .pill-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .muted { color: var(--muted); font-size: 12px; }
+    input, select {
+      width: 100%; padding: 8px 10px; margin: 4px 0 10px; border-radius: 7px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 13.5px;
+    }
+    .drawer-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 40; display: none; }
+    .drawer-bg.open { display: block; }
+    .drawer {
+      position: fixed; top: 0; left: -340px; width: 320px; max-width: 90vw; height: 100vh;
+      background: var(--card); border-right: 1px solid var(--border);
+      z-index: 50; padding: 14px; overflow-y: auto; transition: left 0.22s;
+    }
+    .drawer.open { left: 0; }
+    .member-card {
+      background: linear-gradient(135deg, #1d4ed8, #0f172a); color: #fff;
+      border-radius: 10px; padding: 12px; margin: 10px 0; border: 1px solid #3b82f6;
+    }
+    .sup-row { display: flex; justify-content: space-between; font-size: 12.5px; padding: 6px 8px; background: var(--card-2); border-radius: 7px; margin-bottom: 6px; }
+    .on { color: #22c55e; font-weight: 700; }
+    .off { color: #ef4444; font-weight: 700; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 6px 4px; text-align: left; }
+    .badge { padding: 2px 6px; border-radius: 4px; background: var(--card-2); font-size: 11px; }
   </style>
 </head>
 <body>
-<div class="app">
-  <!-- TOP HEADER -->
-  <div class="topbar">
-    <div class="brand">
-      <div class="logo-box">SZ</div>
-      <div>
-        <div id="storeTitle">SafeZone Gaming Store Top-up</div>
-        <div class="muted" id="activeUserLabel">Guest User</div>
-      </div>
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="top-left">
+      <button class="btn-primary" onclick="openMenu()">☰</button>
+      <div class="logo-sm">SZ</div>
+      <div class="brand-title" id="topTitle">SafeZone Gaming Store Top-up</div>
     </div>
-    <div class="top-actions">
-      <button class="icon-btn" onclick="toggleLang()" id="langBtn">EN / MM</button>
-      <button class="icon-btn" onclick="toggleTheme()" id="themeBtn">☀️/🌙</button>
-      <button class="icon-btn" onclick="toggleNoti()">🔔 <span id="notiCount">0</span></button>
-      <button class="btn-primary" onclick="openDrawer()">☰ Menu</button>
+    <div class="top-right">
+      <button class="btn-ghost" onclick="openPanel('wallet')">Wallet: <span id="topWallet">0 Ks</span></button>
+      <button class="btn-ghost" onclick="openPanel('orders')">Order History</button>
+      <button class="btn-ghost" onclick="openPanel('noti')">🔔<span id="notiBadge">0</span></button>
     </div>
-  </div>
+  </header>
 
-  <!-- MARQUEE -->
-  <div class="marquee-wrap">
-    <div class="marquee-text" id="marqueeText">
-      Welcome to SafeZone Gaming Store Top-up! Wallet ကြိုဖြည့်ထားပြီး MLBB Diamond နဲ့ PUBG UC များကို မြန်ဆန်စွာ ဝယ်ယူနိုင်ပါပြီ။ • Admin 1 ငွေစစ် + Admin 2 Top-up စနစ်
+  <div class="page">
+    <!-- 1. MARQUEE -->
+    <div class="marquee">
+      <span>SafeZone Gaming Store Top-up • Wallet ကြိုဖြည့်ထားပြီး MLBB Diamond &amp; PUBG UC များကို တစ်ဆင့်ချင်း ဝယ်ယူနိုင်ပါပြီ။</span>
     </div>
-  </div>
 
-  <!-- ROLE SWITCHER FOR TESTING (Customer / Admin 1 / Admin 2) -->
-  <div class="role-bar">
-    <button class="pill-tab active" id="tab-customer" onclick="switchRole('customer')">Customer Home</button>
-    <button class="pill-tab" id="tab-admin1" onclick="switchRole('admin1')">Admin 1 (Wallet Verify)</button>
-    <button class="pill-tab" id="tab-admin2" onclick="switchRole('admin2')">Admin 2 (Top-up Orders)</button>
-  </div>
-
-  <!-- NOTIFICATIONS BOX -->
-  <div id="notiPanel" class="card hidden">
-    <div style="display:flex;justify-content:space-between;align-items:center;">
-      <strong>Notifications</strong>
-      <button class="icon-btn" onclick="clearNoti()">Clear</button>
-    </div>
-    <div id="notiList" class="muted" style="margin-top:8px;">No new notifications.</div>
-  </div>
-
-  <!-- ================= CUSTOMER HOME ================= -->
-  <div id="view-customer">
-    <!-- BANNER -->
+    <!-- 2. BANNER -->
     <div class="banner">
-      <h3 style="margin:0 0 6px;">MLBB Diamond &amp; PUBG UC Instant Top-up</h3>
-      <div class="muted">1. Menu ထဲမှ Wallet ကြိုဖြည့်ပါ → 2. Game &amp; Server ရွေးပါ → 3. IGN စစ်ပြီး Package ဝယ်ယူပါ။</div>
+      <strong>SafeZone Gaming Store Top-up</strong>
+      <div class="muted" style="margin-top:4px;">အောက်ပါ ဂိမ်းတစ်ခုခုကို ရွေးချယ်ပြီး Server / IGN / Package အတိုင်း ဝယ်ယူပါ။</div>
     </div>
 
-    <!-- WALLET SUMMARY ON HOME -->
-    <div class="card">
-      <div class="wallet-box">
-        <div>
-          <div class="muted">My Wallet Balance</div>
-          <div class="wallet-amt" id="homeWalletBalance">0 Ks</div>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn-success" onclick="openDrawer('walletSection')">+ Wallet ဖြည့်ရန်</button>
-          <button class="icon-btn" onclick="openDrawer('walletHistorySection')">Wallet History</button>
-        </div>
-      </div>
-
-      <!-- MLBB & PUBG -->
-      <h4 style="margin:14px 0 8px;">Select Game</h4>
-      <div class="grid-2">
-        <div class="game-card" onclick="selectGame('MLBB')">
-          <strong>Mobile Legends (MLBB)</strong>
-          <div class="muted">Diamonds • Server / Zone ID</div>
-        </div>
-        <div class="game-card" onclick="selectGame('PUBG')">
-          <strong>PUBG Mobile (PUBG)</strong>
-          <div class="muted">UC • Global / Region</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- GAME ORDER FLOW (SERVER -> IGN CHECK -> PACKAGE -> WALLET BUY) -->
-    <div id="gameShopBox" class="card hidden">
+    <!-- WALLET / ORDER HISTORY / NOTI PANEL (Opened from Top Bar) -->
+    <div id="topPanel" class="card hidden">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h3 id="selectedGameTitle" style="margin:0;">Game Top-up</h3>
-        <button class="icon-btn" onclick="closeGameShop()">✕ Close</button>
+        <strong id="panelTitle">Panel</strong>
+        <button class="btn-ghost" onclick="closePanel()">✕</button>
       </div>
 
-      <label>1. Server / Region ရွေးချယ်ပါ</label>
-      <select id="serverSelect"></select>
+      <div id="panelWallet" class="hidden" style="margin-top:8px;">
+        <div>Balance: <strong id="panelWalletAmt">0 Ks</strong></div>
+        <div class="muted">KPay: 09-123456789 • Wave: 09-987654321</div>
+        <select id="wMethod"><option value="KPay">KPay</option><option value="WavePay">WavePay</option></select>
+        <input id="wAmount" type="number" placeholder="ငွေပမာဏ (Ks)" />
+        <input id="wSlip" placeholder="Slip Ref / Last 6 digits" />
+        <button class="btn-success" style="width:100%;" onclick="requestWalletTopup()">Wallet Top-up တင်မည်</button>
+        <div class="muted" style="margin-top:10px;"><strong>Wallet History</strong> (ငွေဖြည့်/ငွေသုံး သီးခြား)</div>
+        <table><thead><tr><th>Type</th><th>Amount</th><th>Note</th></tr></thead><tbody id="wHistBody"></tbody></table>
+      </div>
 
-      <label>2. Player ID</label>
-      <input id="playerIdInput" placeholder="ဥပမာ - 123456789" />
-
-      <label>Zone ID (MLBB ဖြစ်လျှင် ထည့်ပါ / PUBG ဖြစ်လျှင် - ထားနိုင်သည်)</label>
-      <input id="zoneIdInput" placeholder="ဥပမာ - 1234" />
-
-      <button class="btn-warn" onclick="checkInGameName()">Check In-Game Name (IGN)</button>
-      <div id="ignResult" class="muted" style="margin:8px 0;font-weight:700;color:var(--accent);"></div>
-
-      <label>3. Package ရွေးချယ်ပါ (Wallet လက်ကျန်ရှိမှ ဝယ်ယူနိုင်မည်)</label>
-      <select id="packageSelect"></select>
-
-      <button class="btn-success" style="width:100%;padding:11px;" onclick="buyWithWallet()">
-        Wallet ဖြင့် ဝယ်ယူမည်
-      </button>
-      <div id="buyMessage" class="muted" style="margin-top:8px;"></div>
-    </div>
-
-    <!-- ORDER HISTORY (ONLY ORDERS) -->
-    <div class="card">
-      <h3 style="margin:0 0 6px;">Order History</h3>
-      <div class="muted">Diamond / UC မှာယူမှု မှတ်တမ်းများသာ ပြသပါသည်။</div>
-      <div class="table-wrap">
+      <div id="panelOrders" class="hidden" style="margin-top:8px;">
         <table>
-          <thead>
-            <tr>
-              <th>Order ID</th>
-              <th>Game</th>
-              <th>Server</th>
-              <th>Game ID / IGN</th>
-              <th>Package</th>
-              <th>Price</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody id="orderHistoryBody"></tbody>
+          <thead><tr><th>ID</th><th>Game</th><th>ID / IGN</th><th>Package</th><th>Status</th></tr></thead>
+          <tbody id="oHistBody"></tbody>
         </table>
       </div>
-    </div>
-  </div>
 
-  <!-- ================= ADMIN 1 (WALLET VERIFY) ================= -->
-  <div id="view-admin1" class="card hidden">
-    <h3 style="margin:0 0 6px;">Admin 1 — Customer Wallet ငွေဖြည့် စစ်ဆေးခြင်း</h3>
-    <div class="muted">Customer တင်ထားသော Wallet Top-up Slip ကို စစ်ပြီး Approve လုပ်ပါက Wallet ထဲ ငွေတက်သွားမည်။</div>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Req ID</th>
-            <th>Customer</th>
-            <th>Method</th>
-            <th>Amount</th>
-            <th>Slip Ref</th>
-            <th>Status</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody id="admin1WalletBody"></tbody>
-      </table>
-    </div>
-  </div>
-
-  <!-- ================= ADMIN 2 (TOP-UP FULFILLMENT) ================= -->
-  <div id="view-admin2" class="card hidden">
-    <h3 style="margin:0 0 6px;">Admin 2 — Wallet Paid Order များ Top-up ဖြည့်သွင်းခြင်း</h3>
-    <div class="muted">Wallet မှ ငွေဖြတ်ပြီးသား Order များကို Game ID / Server / Package အတိုင်း ဖြည့်သွင်းပြီး Completed နှိပ်ပါ။</div>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Order ID</th>
-            <th>Customer</th>
-            <th>Game &amp; Server</th>
-            <th>Game ID / IGN</th>
-            <th>Package</th>
-            <th>Status</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody id="admin2OrdersBody"></tbody>
-      </table>
-    </div>
-  </div>
-</div>
-
-<!-- ================= SLIDE-OUT MENU DRAWER ================= -->
-<div id="drawerBackdrop" class="drawer-backdrop" onclick="closeDrawer()"></div>
-<aside id="sideDrawer" class="drawer">
-  <div class="drawer-head">
-    <strong>SafeZone Menu</strong>
-    <button class="icon-btn" onclick="closeDrawer()">✕</button>
-  </div>
-
-  <!-- SIGN IN / SIGN OUT & PROFILE -->
-  <div class="card" style="margin-top:0;">
-    <div id="authLoggedOutBox">
-      <strong>Sign In / Register</strong>
-      <input id="loginNameInput" placeholder="Customer Name (ဥပမာ - Ko Ko)" />
-      <input id="loginPhoneInput" placeholder="Phone / Email (ဥပမာ - 09...)" />
-      <button class="btn-primary" style="width:100%;" onclick="signInCustomer()">Sign In / Create Account</button>
+      <div id="panelNoti" class="hidden" style="margin-top:8px;">
+        <div id="notiItems" class="muted">No notifications</div>
+      </div>
     </div>
 
-    <div id="authLoggedInBox" class="hidden">
+    <!-- 3. SELECT GAME -->
+    <div class="section-label">Select Game</div>
+    <div class="game-grid">
+      <div class="game-box" onclick="startGameFlow('MLBB')">
+        <strong>MLBB</strong>
+        <div class="muted">Mobile Legends Diamonds</div>
+      </div>
+      <div class="game-box" onclick="startGameFlow('PUBG')">
+        <strong>PUBG</strong>
+        <div class="muted">PUBG Mobile UC</div>
+      </div>
+    </div>
+
+    <!-- STEP-BY-STEP GAME FLOW (Only shows after selecting MLBB or PUBG) -->
+    <div id="stepFlow" class="card hidden">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <strong>Profile</strong>
-        <button class="btn-danger" onclick="signOutCustomer()">Log Out</button>
+        <strong id="flowTitle">Game Flow</strong>
+        <button class="btn-ghost" onclick="resetFlow()">✕</button>
       </div>
-      <label>Name</label>
-      <input id="profileNameInput" />
-      <label>Phone</label>
-      <input id="profilePhoneInput" />
-      <button class="btn-primary" style="width:100%;" onclick="saveProfile()">Save Profile</button>
-    </div>
-  </div>
 
-  <!-- MEMBER CARD (TIER LOCKED FOR FUTURE) -->
-  <div class="member-card">
-    <div style="font-size:12px;opacity:0.85;">SAFEZONE MEMBER CARD</div>
-    <div id="mcName" style="font-size:17px;font-weight:800;margin-top:4px;">Guest Member</div>
-    <div id="mcCode" class="muted" style="color:#cbd5e1;">ID: SZ-GUEST</div>
-    <div class="tier-pill">Tier: Standard (အဆင့်သတ်မှတ်ချက်များ ယခုချိန် မဖွင့်သေးပါ)</div>
-    <div class="muted" style="color:#cbd5e1;font-size:11.5px;margin-top:6px;">
-      * Bronze / Silver / Gold / VIP စနစ်ကို နောင်တွင် အမြတ်များလာမှ ဖွင့်လှစ်မည်။
-    </div>
-  </div>
-
-  <!-- WALLET TOP-UP (UNDER MEMBER CARD) -->
-  <div id="walletSection" class="card">
-    <strong>Wallet ထဲ ငွေဖြည့်သွင်းရန်</strong>
-    <div class="muted" style="margin-top:4px;">KPay: 09-123456789 (SafeZone) • Wave: 09-987654321</div>
-    <label>Payment Method</label>
-    <select id="walletMethod">
-      <option value="KPay">KBZPay (KPay)</option>
-      <option value="WavePay">WavePay</option>
-    </select>
-    <label>Amount (Ks)</label>
-    <input id="walletAmount" type="number" placeholder="ဥပမာ - 10000" />
-    <label>Slip Ref / Last 6 Digits</label>
-    <input id="walletSlipRef" placeholder="ငွေလွှဲပြေစာ အမှတ်" />
-    <button class="btn-success" style="width:100%;" onclick="submitWalletTopup()">Wallet ဖြည့်ရန် တင်မည်</button>
-  </div>
-
-  <!-- WALLET HISTORY (SEPARATE FROM ORDER HISTORY) -->
-  <div id="walletHistorySection" class="card">
-    <strong>Wallet History (ငွေဖြည့် / ငွေသုံး မှတ်တမ်း)</strong>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr><th>Type</th><th>Amount</th><th>Note</th></tr>
-        </thead>
-        <tbody id="walletHistoryBody"></tbody>
-      </table>
-    </div>
-  </div>
-
-  <!-- GIVEAWAY -->
-  <div class="card">
-    <strong>🎁 Giveaway</strong>
-    <div class="muted" style="margin-top:4px;">
-      SafeZone Weekly Giveaway: Telegram Channel ထဲတွင် ကြေညာမည့် Event များကို စောင့်မျှော်ပါ။
-    </div>
-  </div>
-
-  <!-- SUPPORT (TG CHANNEL, ADMIN TG, FB, TIKTOK, VIBER + ACTIVE/OFFLINE) -->
-  <div class="card">
-    <strong>Support Channels</strong>
-    <div style="margin-top:8px;">
-      <div class="support-item">
-        <span>Telegram Channel</span>
-        <span class="status-active">● Active</span>
+      <!-- Step 1: Server -->
+      <div id="step1Box" style="margin-top:8px;">
+        <div class="muted">Step 1 / 3 — Server ရွေးချယ်ပါ</div>
+        <select id="flowServer"></select>
+        <button class="btn-primary" onclick="goStep2()">Next: Player ID &amp; IGN</button>
       </div>
-      <div class="support-item">
-        <span>Admin Telegram</span>
-        <span class="status-active">● Active</span>
+
+      <!-- Step 2: ID + In-Game Name Check -->
+      <div id="step2Box" class="hidden" style="margin-top:8px;">
+        <div class="muted">Step 2 / 3 — Player ID / Zone ID &amp; In-Game Name Check</div>
+        <input id="flowPid" placeholder="Player ID" />
+        <input id="flowZid" placeholder="Zone ID (MLBB: လိုအပ် / PUBG: မလို)" />
+        <button class="btn-warn" onclick="checkIgn()">Check In-Game Name</button>
+        <div id="flowIgnText" class="muted" style="margin:6px 0;font-weight:700;color:var(--accent);"></div>
+        <button class="btn-primary" onclick="goStep3()">Next: Package</button>
       </div>
-      <div class="support-item">
-        <span>Facebook Page</span>
-        <span class="status-active">● Active</span>
-      </div>
-      <div class="support-item">
-        <span>TikTok</span>
-        <span class="status-offline">● Offline</span>
-      </div>
-      <div class="support-item">
-        <span>Viber</span>
-        <span class="status-offline">● Offline</span>
+
+      <!-- Step 3: Package & Wallet Purchase -->
+      <div id="step3Box" class="hidden" style="margin-top:8px;">
+        <div class="muted">Step 3 / 3 — Package ရွေးပြီး Wallet ဖြင့် ဝယ်ယူပါ</div>
+        <select id="flowPkg"></select>
+        <button class="btn-success" style="width:100%;padding:9px;" onclick="confirmPurchase()">Wallet ဖြင့် ဝယ်ယူမည်</button>
+        <div id="flowMsg" class="muted" style="margin-top:6px;"></div>
       </div>
     </div>
-    <div class="muted" style="font-size:11.5px;">
-      * Code ထဲက Support Link များနှင့် Active/Offline Status ကို လိုအပ်သလို အလွယ်တကူ ပြင်နိုင်သည်။
-    </div>
+
+    <!-- 4. BLANK SPACE -->
+    <div class="open-space"></div>
+
+    <!-- 5. COPYRIGHT -->
+    <footer class="copyright">
+      © SafeZone Gaming Store Top-up. All rights reserved.
+    </footer>
   </div>
-</aside>
 
-<script>
-  // ===== SUPABASE CONFIG (လိုအပ်ပါက မိမိ URL နဲ့ KEY ထည့်ပါ) =====
-  const SUPABASE_URL = "YOUR_SUPABASE_URL";
-  const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
-  const hasSupabase = SUPABASE_URL.startsWith("http") && SUPABASE_ANON_KEY.length > 20;
-  const sb = hasSupabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+  <!-- LEFT MENU DRAWER -->
+  <div id="drawerBg" class="drawer-bg" onclick="closeMenu()"></div>
+  <aside id="menuDrawer" class="drawer">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <strong>Menu</strong>
+      <button class="btn-ghost" onclick="closeMenu()">✕</button>
+    </div>
 
-  const PACKAGES = {
-    MLBB: [
-      { label: "86 Diamonds - 4,500 Ks", price: 4500 },
-      { label: "172 Diamonds - 9,000 Ks", price: 9000 },
-      { label: "257 Diamonds - 13,500 Ks", price: 13500 },
-      { label: "Weekly Pass - 5,500 Ks", price: 5500 }
-    ],
-    PUBG: [
-      { label: "60 UC - 3,800 Ks", price: 3800 },
-      { label: "325 UC - 18,500 Ks", price: 18500 },
-      { label: "660 UC - 37,000 Ks", price: 37000 }
-    ]
-  };
+    <!-- Sign In / Sign Out / Profile -->
+    <div class="card">
+      <div id="authOut">
+        <strong>Sign In</strong>
+        <input id="inName" placeholder="Name" />
+        <input id="inPhone" placeholder="Phone" />
+        <button class="btn-primary" style="width:100%;" onclick="doSignIn()">Sign In</button>
+      </div>
+      <div id="authIn" class="hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong>Profile</strong>
+          <button class="btn-ghost" onclick="doSignOut()">Log Out</button>
+        </div>
+        <input id="profName" placeholder="Edit Name" />
+        <input id="profPhone" placeholder="Edit Phone" />
+        <button class="btn-primary" style="width:100%;" onclick="saveProf()">Save Profile</button>
+      </div>
+    </div>
 
-  const SERVERS = {
-    MLBB: ["Global / Auto Server", "SG / MY Server", "PH Server", "ID Server"],
-    PUBG: ["Global", "KRJP", "Vietnam / SEA"]
-  };
+    <!-- Member Card (Tier rules inactive for now) -->
+    <div class="member-card">
+      <div style="font-size:11px;opacity:0.85;">MEMBER CARD</div>
+      <div id="mCardName" style="font-weight:800;font-size:15px;">Guest</div>
+      <div id="mCardId" class="muted" style="color:#cbd5e1;">SZ-00000</div>
+      <div class="muted" style="color:#cbd5e1;font-size:11px;margin-top:4px;">Tier: Standard (နောင်မှ ဖွင့်မည်)</div>
+    </div>
 
-  // Local state (syncs with Supabase when configured)
-  let state = JSON.parse(localStorage.getItem("safezone_full_v1") || "null") || {
-    user: { name: "Guest Member", phone: "", code: "SZ-GUEST", loggedIn: false },
-    walletBalance: 0,
-    notis: ["SafeZone Gaming Store Top-up စနစ် စတင်အသုံးပြုနိုင်ပါပြီ။"],
-    orders: [],
-    walletRequests: [],
-    walletHistory: [],
-    lang: "my"
-  };
+    <!-- Theme & Language -->
+    <div style="display:flex;gap:6px;margin-bottom:10px;">
+      <button class="btn-ghost" style="flex:1;" onclick="flipTheme()">Dark / Light</button>
+      <button class="btn-ghost" style="flex:1;" onclick="flipLang()">EN / MM</button>
+    </div>
 
-  let currentGame = null;
-  let checkedIgn = "";
+    <!-- Giveaway -->
+    <div class="card">
+      <strong>Giveaway</strong>
+      <div class="muted" style="margin-top:4px;">Telegram Channel တွင် Giveaway အစီအစဉ်များ ကြေညာမည်။</div>
+    </div>
 
-  function saveLocal() {
-    localStorage.setItem("safezone_full_v1", JSON.stringify(state));
-  }
+    <!-- Support (TG Channel, Admin TG, FB, TikTok, Viber + Active/Offline) -->
+    <div class="card">
+      <strong>Support</strong>
+      <div style="margin-top:6px;">
+        <div class="sup-row"><span>TG Channel</span><span class="on">Active</span></div>
+        <div class="sup-row"><span>Admin TG</span><span class="on">Active</span></div>
+        <div class="sup-row"><span>FB Page</span><span class="on">Active</span></div>
+        <div class="sup-row"><span>TikTok</span><span class="off">Offline</span></div>
+        <div class="sup-row"><span>Viber</span><span class="off">Offline</span></div>
+      </div>
+    </div>
+  </aside>
 
-  function addNoti(msg) {
-    state.notis.unshift(msg);
-    saveLocal();
-    renderAll();
-  }
+  <script>
+    const SUPABASE_URL = "YOUR_SUPABASE_URL";
+    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+    const hasSb = SUPABASE_URL.startsWith("http") && SUPABASE_ANON_KEY.length > 20;
+    const sb = hasSb ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
-  function toggleNoti() {
-    document.getElementById("notiPanel").classList.toggle("hidden");
-  }
-
-  function clearNoti() {
-    state.notis = [];
-    saveLocal();
-    renderAll();
-  }
-
-  function toggleTheme() {
-    const html = document.documentElement;
-    html.dataset.theme = html.dataset.theme === "dark" ? "light" : "dark";
-  }
-
-  function toggleLang() {
-    state.lang = state.lang === "my" ? "en" : "my";
-    document.getElementById("storeTitle").textContent =
-      state.lang === "my" ? "SafeZone Gaming Store Top-up" : "SafeZone Gaming Store • Top-Up";
-    saveLocal();
-  }
-
-  function openDrawer(scrollId) {
-    document.getElementById("drawerBackdrop").classList.add("open");
-    document.getElementById("sideDrawer").classList.add("open");
-    if (scrollId) {
-      setTimeout(() => document.getElementById(scrollId)?.scrollIntoView({ behavior: "smooth" }), 120);
-    }
-  }
-
-  function closeDrawer() {
-    document.getElementById("drawerBackdrop").classList.remove("open");
-    document.getElementById("sideDrawer").classList.remove("open");
-  }
-
-  function switchRole(role) {
-    ["customer", "admin1", "admin2"].forEach(r => {
-      document.getElementById("view-" + r).classList.toggle("hidden", r !== role);
-      document.getElementById("tab-" + r).classList.toggle("active", r === role);
-    });
-    renderAll();
-  }
-
-  function signInCustomer() {
-    const name = document.getElementById("loginNameInput").value.trim();
-    const phone = document.getElementById("loginPhoneInput").value.trim();
-    if (!name) return alert("Customer Name ထည့်ပေးပါ။");
-    state.user = {
-      name,
-      phone,
-      code: state.user.code === "SZ-GUEST" ? "SZ" + Date.now().toString().slice(-5) : state.user.code,
-      loggedIn: true
+    const SERVERS = { MLBB: ["Global Server", "SG/MY Server", "PH Server"], PUBG: ["Global", "KRJP", "SEA"] };
+    const PKGS = {
+      MLBB: [{ label: "86 Diamonds - 4,500 Ks", price: 4500 }, { label: "172 Diamonds - 9,000 Ks", price: 9000 }],
+      PUBG: [{ label: "60 UC - 3,800 Ks", price: 3800 }, { label: "325 UC - 18,500 Ks", price: 18500 }]
     };
-    saveLocal();
-    addNoti("Account ဝင်ရောက်မှု အောင်မြင်ပါသည်။ (" + name + ")");
-  }
 
-  function signOutCustomer() {
-    state.user.loggedIn = false;
-    saveLocal();
-    renderAll();
-  }
-
-  function saveProfile() {
-    state.user.name = document.getElementById("profileNameInput").value.trim() || state.user.name;
-    state.user.phone = document.getElementById("profilePhoneInput").value.trim();
-    saveLocal();
-    addNoti("Profile အချက်အလက် ပြင်ဆင်ပြီးပါပြီ။");
-  }
-
-  async function submitWalletTopup() {
-    const method = document.getElementById("walletMethod").value;
-    const amount = Number(document.getElementById("walletAmount").value);
-    const slipRef = document.getElementById("walletSlipRef").value.trim();
-    if (!amount || amount <= 0 || !slipRef) {
-      return alert("ငွေပမာဏ နဲ့ Slip Ref မှန်ကန်စွာ ထည့်ပေးပါ။");
-    }
-    const req = {
-      id: "WR" + Date.now().toString().slice(-6),
-      customer_code: state.user.code + " (" + state.user.name + ")",
-      method,
-      amount,
-      slip_ref: slipRef,
-      status: "PENDING"
+    let db = JSON.parse(localStorage.getItem("sz_shared_db") || "null") || {
+      user: { name: "Guest", phone: "", code: "SZ10001", loggedIn: false },
+      wallet: 0,
+      notis: ["SafeZone Gaming Store Top-up Ready"],
+      orders: [],
+      walletRequests: [],
+      walletHistory: []
     };
-    state.walletRequests.unshift(req);
-    if (hasSupabase) await sb.from("wallet_requests").insert([req]);
-    document.getElementById("walletAmount").value = "";
-    document.getElementById("walletSlipRef").value = "";
-    saveLocal();
-    addNoti("Wallet Top-up (" + amount.toLocaleString() + " Ks) တင်ပြီးပါပြီ။ Admin 1 စစ်ဆေးနေပါသည်။");
-    closeDrawer();
-  }
 
-  async function approveWalletReq(reqId, approve) {
-    const req = state.walletRequests.find(r => r.id === reqId);
-    if (!req || req.status !== "PENDING") return;
-    req.status = approve ? "APPROVED" : "REJECTED";
-    if (approve) {
-      state.walletBalance += req.amount;
-      const log = {
-        id: "WH" + Date.now().toString().slice(-6),
-        customer_code: req.customer_code,
-        tx_type: "WALLET_TOPUP",
-        amount: req.amount,
-        note: req.method + " (" + req.slip_ref + ")"
+    let selGame = null, verifiedIgn = "";
+
+    function saveDb() { localStorage.setItem("sz_shared_db", JSON.stringify(db)); render(); }
+    function openMenu() { document.getElementById("drawerBg").classList.add("open"); document.getElementById("menuDrawer").classList.add("open"); }
+    function closeMenu() { document.getElementById("drawerBg").classList.remove("open"); document.getElementById("menuDrawer").classList.remove("open"); }
+    function flipTheme() { document.documentElement.dataset.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; }
+    function flipLang() {
+      const el = document.getElementById("topTitle");
+      el.textContent = el.textContent.includes("Top-up") ? "SafeZone Store • Top-Up" : "SafeZone Gaming Store Top-up";
+    }
+
+    function openPanel(type) {
+      document.getElementById("topPanel").classList.remove("hidden");
+      ["wallet", "orders", "noti"].forEach(t => document.getElementById("panel" + t[0].toUpperCase() + t.slice(1)).classList.toggle("hidden", t !== type));
+      document.getElementById("panelTitle").textContent = type === "wallet" ? "Wallet" : type === "orders" ? "Order History" : "Notifications";
+      render();
+    }
+    function closePanel() { document.getElementById("topPanel").classList.add("hidden"); }
+
+    function doSignIn() {
+      const n = document.getElementById("inName").value.trim();
+      if (!n) return alert("Name ထည့်ပါ");
+      db.user.name = n; db.user.phone = document.getElementById("inPhone").value.trim(); db.user.loggedIn = true;
+      db.notis.unshift("Signed in as " + n); saveDb();
+    }
+    function doSignOut() { db.user.loggedIn = false; saveDb(); }
+    function saveProf() {
+      db.user.name = document.getElementById("profName").value.trim() || db.user.name;
+      db.user.phone = document.getElementById("profPhone").value.trim();
+      db.notis.unshift("Profile updated"); saveDb();
+    }
+
+    async function requestWalletTopup() {
+      const method = document.getElementById("wMethod").value;
+      const amount = Number(document.getElementById("wAmount").value);
+      const slip = document.getElementById("wSlip").value.trim();
+      if (!amount || amount <= 0 || !slip) return alert("ငွေပမာဏ နဲ့ Slip ထည့်ပါ");
+      const req = { id: "WR" + Date.now().toString().slice(-6), customer_code: db.user.code + " (" + db.user.name + ")", method, amount, slip_ref: slip, status: "PENDING" };
+      db.walletRequests.unshift(req);
+      if (hasSb) await sb.from("wallet_requests").insert([req]);
+      document.getElementById("wAmount").value = ""; document.getElementById("wSlip").value = "";
+      db.notis.unshift("Wallet top-up submitted (" + amount.toLocaleString() + " Ks)"); saveDb();
+    }
+
+    function startGameFlow(game) {
+      selGame = game; verifiedIgn = "";
+      document.getElementById("stepFlow").classList.remove("hidden");
+      document.getElementById("flowTitle").textContent = game + " Order";
+      document.getElementById("step1Box").classList.remove("hidden");
+      document.getElementById("step2Box").classList.add("hidden");
+      document.getElementById("step3Box").classList.add("hidden");
+      document.getElementById("flowIgnText").textContent = ""; document.getElementById("flowMsg").textContent = "";
+      document.getElementById("flowServer").innerHTML = SERVERS[game].map(s => `<option value="${s}">${s}</option>`).join("");
+    }
+    function resetFlow() { selGame = null; document.getElementById("stepFlow").classList.add("hidden"); }
+    function goStep2() { document.getElementById("step1Box").classList.add("hidden"); document.getElementById("step2Box").classList.remove("hidden"); }
+
+    // Hook for live IGN check API
+    function checkIgn() {
+      const pid = document.getElementById("flowPid").value.trim();
+      const zid = document.getElementById("flowZid").value.trim();
+      if (!pid) return alert("Player ID ထည့်ပါ");
+      if (selGame === "MLBB" && !zid) return alert("MLBB Zone ID ထည့်ပါ");
+      verifiedIgn = selGame === "MLBB" ? `IGN_${pid.slice(-4)} (${zid})` : `PUBG_${pid.slice(-4)}`;
+      document.getElementById("flowIgnText").textContent = "IGN: " + verifiedIgn;
+    }
+
+    function goStep3() {
+      const pid = document.getElementById("flowPid").value.trim();
+      if (!pid) return alert("Player ID ထည့်ပါ");
+      document.getElementById("step2Box").classList.add("hidden");
+      document.getElementById("step3Box").classList.remove("hidden");
+      document.getElementById("flowPkg").innerHTML = PKGS[selGame].map((p, i) => `<option value="${i}">${p.label}</option>`).join("");
+    }
+
+    async function confirmPurchase() {
+      const pkg = PKGS[selGame][Number(document.getElementById("flowPkg").value)];
+      if (db.wallet < pkg.price) return alert("Wallet လက်ကျန် မလုံလောက်ပါ။ Wallet အရင်ဖြည့်ပါ။");
+      db.wallet -= pkg.price;
+      const pid = document.getElementById("flowPid").value.trim();
+      const zid = document.getElementById("flowZid").value.trim();
+      const fullId = zid ? `${pid} (${zid})` : pid;
+      const ord = {
+        id: "SZ" + Date.now().toString().slice(-6),
+        customer_code: db.user.code + " (" + db.user.name + ")",
+        game: selGame, server_region: document.getElementById("flowServer").value,
+        game_id: fullId, ign_preview: verifiedIgn || "Unchecked",
+        pkg: pkg.label, price: pkg.price, status: "READY_FOR_ADMIN2"
       };
-      state.walletHistory.unshift(log);
-      if (hasSupabase) await sb.from("wallet_history").insert([log]);
-      addNoti("Wallet ထဲ " + req.amount.toLocaleString() + " Ks ထည့်သွင်းပြီးပါပြီ။");
-    } else {
-      addNoti("Wallet Top-up (" + req.id + ") Reject ဖြစ်ပါသည်။");
-    }
-    if (hasSupabase) {
-      await sb.from("wallet_requests").update({ status: req.status }).eq("id", reqId);
-    }
-    saveLocal();
-    renderAll();
-  }
-
-  function selectGame(game) {
-    currentGame = game;
-    checkedIgn = "";
-    document.getElementById("ignResult").textContent = "";
-    document.getElementById("buyMessage").textContent = "";
-    document.getElementById("gameShopBox").classList.remove("hidden");
-    document.getElementById("selectedGameTitle").textContent = game + " Top-up";
-
-    document.getElementById("serverSelect").innerHTML =
-      SERVERS[game].map(s => `<option value="${s}">${s}</option>`).join("");
-
-    document.getElementById("packageSelect").innerHTML =
-      PACKAGES[game].map((p, idx) => `<option value="${idx}">${p.label}</option>`).join("");
-  }
-
-  function closeGameShop() {
-    document.getElementById("gameShopBox").classList.add("hidden");
-  }
-
-  // Hook ready for official/supplier IGN check API integration
-  function checkInGameName() {
-    const pid = document.getElementById("playerIdInput").value.trim();
-    const zid = document.getElementById("zoneIdInput").value.trim();
-    if (!pid) {
-      return alert("Player ID အရင်ထည့်ပေးပါ။");
-    }
-    if (currentGame === "MLBB" && !zid) {
-      return alert("MLBB အတွက် Zone ID ထည့်ပေးပါ။");
-    }
-    checkedIgn = currentGame === "MLBB"
-      ? `IGN_Verified_${pid.slice(-4)} (${zid})`
-      : `PUBG_Player_${pid.slice(-4)}`;
-    document.getElementById("ignResult").textContent = "In-Game Name: " + checkedIgn;
-  }
-
-  async function buyWithWallet() {
-    if (!currentGame) return;
-    const server = document.getElementById("serverSelect").value;
-    const pid = document.getElementById("playerIdInput").value.trim();
-    const zid = document.getElementById("zoneIdInput").value.trim();
-    const pkgIdx = Number(document.getElementById("packageSelect").value);
-    const pkgObj = PACKAGES[currentGame][pkgIdx];
-
-    if (!pid) {
-      return alert("Player ID ထည့်ပေးပါ။");
-    }
-    if (state.walletBalance < pkgObj.price) {
-      const msg = "Wallet လက်ကျန် မလုံလောက်ပါ (" + state.walletBalance.toLocaleString() + " Ks)။ Menu ထဲမှ Wallet ကြိုဖြည့်ပါ။";
-      document.getElementById("buyMessage").textContent = msg;
-      return alert(msg);
+      const log = { id: "WH" + Date.now().toString().slice(-6), customer_code: ord.customer_code, tx_type: "PURCHASE", amount: -pkg.price, note: `${ord.id} • ${pkg.label}` };
+      db.orders.unshift(ord); db.walletHistory.unshift(log);
+      if (hasSb) { await sb.from("orders").insert([ord]); await sb.from("wallet_history").insert([log]); }
+      db.notis.unshift("Order " + ord.id + " sent to Admin 2");
+      document.getElementById("flowMsg").textContent = "Order " + ord.id + " တင်ပြီးပါပြီ။";
+      saveDb();
     }
 
-    // Deduct wallet & create order for Admin 2
-    state.walletBalance -= pkgObj.price;
-    const fullGameId = zid ? `${pid} (${zid})` : pid;
-    const ignText = checkedIgn || "Not Checked";
+    function render() {
+      document.getElementById("topWallet").textContent = db.wallet.toLocaleString() + " Ks";
+      document.getElementById("panelWalletAmt").textContent = db.wallet.toLocaleString() + " Ks";
+      document.getElementById("notiBadge").textContent = db.notis.length;
+      document.getElementById("mCardName").textContent = db.user.name;
+      document.getElementById("mCardId").textContent = db.user.code;
+      document.getElementById("authOut").classList.toggle("hidden", db.user.loggedIn);
+      document.getElementById("authIn").classList.toggle("hidden", !db.user.loggedIn);
+      document.getElementById("profName").value = db.user.name;
+      document.getElementById("profPhone").value = db.user.phone || "";
 
-    const order = {
-      id: "SZ" + Date.now().toString().slice(-6),
-      customer_code: state.user.code + " (" + state.user.name + ")",
-      game: currentGame,
-      server_region: server,
-      game_id: fullGameId,
-      ign_preview: ignText,
-      pkg: pkgObj.label,
-      price: pkgObj.price,
-      status: "READY_FOR_ADMIN2"
-    };
-
-    const wLog = {
-      id: "WH" + Date.now().toString().slice(-6),
-      customer_code: order.customer_code,
-      tx_type: "GAME_PURCHASE",
-      amount: -pkgObj.price,
-      note: `${order.id} • ${currentGame} (${pkgObj.label})`
-    };
-
-    state.orders.unshift(order);
-    state.walletHistory.unshift(wLog);
-
-    if (hasSupabase) {
-      await sb.from("orders").insert([order]);
-      await sb.from("wallet_history").insert([wLog]);
+      document.getElementById("wHistBody").innerHTML = db.walletHistory.map(w => `<tr><td><span class="badge">${w.tx_type}</span></td><td>${w.amount > 0 ? "+" : ""}${w.amount.toLocaleString()} Ks</td><td>${w.note}</td></tr>`).join("") || `<tr><td colspan="3" class="muted">No records</td></tr>`;
+      document.getElementById("oHistBody").innerHTML = db.orders.map(o => `<tr><td>${o.id}</td><td>${o.game}</td><td>${o.game_id}<br><span class="muted">${o.ign_preview}</span></td><td>${o.pkg}</td><td><span class="badge">${o.status}</span></td></tr>`).join("") || `<tr><td colspan="5" class="muted">No orders</td></tr>`;
+      document.getElementById("notiItems").innerHTML = db.notis.length ? db.notis.map(n => `<div style="padding:4px 0;border-bottom:1px solid var(--border);">${n}</div>`).join("") : "No notifications";
     }
-
-    document.getElementById("playerIdInput").value = "";
-    document.getElementById("zoneIdInput").value = "";
-    checkedIgn = "";
-    document.getElementById("ignResult").textContent = "";
-    document.getElementById("buyMessage").textContent = "Order တင်ပြီးပါပြီ (" + order.id + ")။ Admin 2 မှ ဖြည့်သွင်းပေးပါမည်။";
-    saveLocal();
-    addNoti("Order " + order.id + " (" + pkgObj.label + ") မှာယူမှု အောင်မြင်ပါသည်။");
-    renderAll();
-  }
-
-  async function completeOrder(orderId) {
-    const ord = state.orders.find(o => o.id === orderId);
-    if (!ord) return;
-    ord.status = "COMPLETED";
-    if (hasSupabase) {
-      await sb.from("orders").update({ status: "COMPLETED" }).eq("id", orderId);
-    }
-    saveLocal();
-    addNoti("Order " + orderId + " Top-up ပြီးစီးပါပြီ။");
-    renderAll();
-  }
-
-  function renderAll() {
-    document.getElementById("activeUserLabel").textContent =
-      state.user.loggedIn ? `${state.user.name} • ${state.user.code}` : "Guest User";
-    document.getElementById("mcName").textContent = state.user.name;
-    document.getElementById("mcCode").textContent = "ID: " + state.user.code;
-
-    document.getElementById("authLoggedOutBox").classList.toggle("hidden", state.user.loggedIn);
-    document.getElementById("authLoggedInBox").classList.toggle("hidden", !state.user.loggedIn);
-    document.getElementById("profileNameInput").value = state.user.name;
-    document.getElementById("profilePhoneInput").value = state.user.phone || "";
-
-    document.getElementById("homeWalletBalance").textContent = state.walletBalance.toLocaleString() + " Ks";
-    document.getElementById("notiCount").textContent = state.notis.length;
-    document.getElementById("notiList").innerHTML = state.notis.length
-      ? state.notis.map(n => `<div style="padding:4px 0;border-bottom:1px solid var(--border);">${n}</div>`).join("")
-      : "No new notifications.";
-
-    // Order History (orders only)
-    document.getElementById("orderHistoryBody").innerHTML = state.orders.map(o => `
-      <tr>
-        <td>${o.id}</td>
-        <td>${o.game}</td>
-        <td>${o.server_region}</td>
-        <td>${o.game_id}<br><span class="muted">${o.ign_preview}</span></td>
-        <td>${o.pkg}</td>
-        <td>${o.price.toLocaleString()} Ks</td>
-        <td><span class="badge">${o.status}</span></td>
-      </tr>
-    `).join("") || `<tr><td colspan="7" class="muted">Order မရှိသေးပါ။</td></tr>`;
-
-    // Wallet History (separate from order history)
-    document.getElementById("walletHistoryBody").innerHTML = state.walletHistory.map(w => `
-      <tr>
-        <td><span class="badge">${w.tx_type}</span></td>
-        <td>${w.amount > 0 ? "+" : ""}${w.amount.toLocaleString()} Ks</td>
-        <td>${w.note}</td>
-      </tr>
-    `).join("") || `<tr><td colspan="3" class="muted">Wallet မှတ်တမ်း မရှိသေးပါ။</td></tr>`;
-
-    // Admin 1 Wallet Requests
-    document.getElementById("admin1WalletBody").innerHTML = state.walletRequests.map(r => `
-      <tr>
-        <td>${r.id}</td>
-        <td>${r.customer_code}</td>
-        <td>${r.method}</td>
-        <td>${r.amount.toLocaleString()} Ks</td>
-        <td>${r.slip_ref}</td>
-        <td><span class="badge">${r.status}</span></td>
-        <td>
-          ${r.status === "PENDING" ? `
-            <button class="btn-success" onclick="approveWalletReq('${r.id}', true)">Approve</button>
-            <button class="btn-danger" onclick="approveWalletReq('${r.id}', false)">Reject</button>
-          ` : "-"}
-        </td>
-      </tr>
-    `).join("") || `<tr><td colspan="7" class="muted">Wallet Request မရှိသေးပါ။</td></tr>`;
-
-    // Admin 2 Orders
-    document.getElementById("admin2OrdersBody").innerHTML = state.orders.map(o => `
-      <tr>
-        <td>${o.id}</td>
-        <td>${o.customer_code}</td>
-        <td>${o.game}<br><span class="muted">${o.server_region}</span></td>
-        <td>${o.game_id}<br><span class="muted">${o.ign_preview}</span></td>
-        <td>${o.pkg}</td>
-        <td><span class="badge">${o.status}</span></td>
-        <td>
-          ${o.status === "READY_FOR_ADMIN2"
-            ? `<button class="btn-success" onclick="completeOrder('${o.id}')">Completed</button>`
-            : "Done"}
-        </td>
-      </tr>
-    `).join("") || `<tr><td colspan="7" class="muted">Order မရှိသေးပါ။</td></tr>`;
-  }
-
-  renderAll();
-</script>
+    render();
+  </script>
 </body>
 </html>
