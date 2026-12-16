@@ -92,7 +92,6 @@
 
     .brand-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
 
-    /* Logo slot kept ready for user's own image/artwork like banner slots */
     .sz-logo-slot {
       position: relative;
       width: 40px;
@@ -411,16 +410,11 @@
 
     .member-identity { line-height: 1.3; min-width: 0; }
     .member-name-line { font-family: var(--font-display); font-size: 13px; font-weight: 700; color: var(--text); }
-    .member-id-line { font-size: 11px; color: #c2d6cd; font-family: monospace; }
+    .member-gmail-line { font-size: 11px; color: #c2d6cd; margin-top: 2px; word-break: break-all; }
     .member-wallet-line { margin-top: 6px; font-size: 11.5px; font-weight: 700; color: #e4efe9; }
-    .member-rank-row { display: flex; justify-content: flex-end; font-size: 10.5px; font-weight: 700; color: #b6ccc2; margin-top: 2px; }
-
-    .member-progress-track { margin-top: 5px; width: 100%; height: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
-    .member-progress-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #c69222, #f3ca52); }
 
     .panel-card { background: var(--card-bg); border: 1px solid var(--gold-dim); border-radius: 13px; padding: 12px; margin-bottom: 10px; }
 
-    /* Full screen pages (replaces homeView completely without floating home select look) */
     .full-page {
       flex: 1;
       padding: 12px;
@@ -444,6 +438,22 @@
       font-weight: 700;
       letter-spacing: 0.6px;
       color: var(--gold-bright);
+    }
+
+    .btn-back-arrow {
+      background: var(--card-bg-2);
+      color: var(--gold-bright);
+      border: 1px solid var(--gold-dim);
+      border-radius: 8px;
+      width: 34px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      line-height: 1;
     }
 
     .btn-gold {
@@ -481,6 +491,30 @@
       cursor: pointer;
     }
 
+    .btn-danger {
+      background: rgba(185, 28, 28, 0.22);
+      color: #fca5a5;
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      padding: 2px 0;
+      color: var(--gold-bright);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
     .choice-btn {
       width: 100%;
       text-align: left;
@@ -498,6 +532,24 @@
     .choice-btn.active,
     .choice-btn:hover { border-color: var(--gold-bright); background: var(--card-bg-2); }
 
+    .menu-shortcut-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 11px;
+      margin-top: 7px;
+      border-radius: 9px;
+      background: var(--card-bg-2);
+      border: 1px solid rgba(212, 166, 56, 0.25);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .menu-shortcut-btn:hover { border-color: var(--gold-bright); }
+
     input, select {
       width: 100%;
       padding: 8px 10px;
@@ -509,7 +561,7 @@
       font-size: 12.5px;
     }
 
-    .muted { color: var(--muted); font-size: 11px; }
+    .muted { color: var(--muted); font-size: 11px; line-height: 1.45; }
     .hidden { display: none !important; }
 
     .support-link {
@@ -525,7 +577,17 @@
       font-weight: 600;
     }
 
-    /* Bottom Dock matching reference image (4 clean columns, no pill/box over active item) */
+    .info-box {
+      margin-top: 7px;
+      padding: 9px 10px;
+      border-radius: 9px;
+      background: rgba(4, 15, 11, 0.75);
+      border: 1px solid rgba(212, 166, 56, 0.18);
+      font-size: 11.5px;
+      color: #dcebe4;
+      line-height: 1.5;
+    }
+
     .bottom-dock {
       position: fixed;
       bottom: 0;
@@ -716,28 +778,22 @@
       </section>
 
       <section class="member-card-box">
-        <div class="member-card-top">SAFEZONE VIP MEMBER</div>
+        <div class="member-card-top">SAFEZONE MEMBER</div>
         <div class="member-card-mid">
           <div class="emv-chip"></div>
           <div class="member-identity">
             <div class="member-name-line" id="cardMemberName">GUEST</div>
-            <div class="member-id-line" id="cardMemberId">ID: SZ-000000</div>
+            <div class="member-gmail-line" id="cardMemberGmail">Gmail: Private</div>
           </div>
         </div>
         <div class="member-wallet-line">Wallet: <span id="cardMemberWallet">0 ကျပ်</span></div>
-        <div class="member-rank-row">
-          <span id="cardMemberRank">Member Rank (Inactive)</span>
-        </div>
-        <div class="member-progress-track">
-          <div class="member-progress-fill" id="cardMemberBar"></div>
-        </div>
       </section>
     </main>
 
-    <!-- Full Page: Wallet (Deposit + Wallet Top Up History) -->
+    <!-- Wallet Page -->
     <section id="pageWallet" class="full-page hidden">
       <div class="page-header">
-        <button type="button" class="btn-dark" onclick="backHome()">Back</button>
+        <button type="button" class="btn-back-arrow" onclick="backHome()" title="Back">&lt;</button>
         <span class="page-title">WALLET</span>
         <span></span>
       </div>
@@ -768,10 +824,10 @@
       </div>
     </section>
 
-    <!-- Full Page: Orders -->
+    <!-- Orders Page -->
     <section id="pageOrders" class="full-page hidden">
       <div class="page-header">
-        <button type="button" class="btn-dark" onclick="backHome()">Back</button>
+        <button type="button" class="btn-back-arrow" onclick="backHome()" title="Back">&lt;</button>
         <span class="page-title">ORDERS</span>
         <span></span>
       </div>
@@ -784,10 +840,10 @@
       </div>
     </section>
 
-    <!-- Full Page: Inbox -->
+    <!-- Inbox Page -->
     <section id="pageInbox" class="full-page hidden">
       <div class="page-header">
-        <button type="button" class="btn-dark" onclick="backHome()">Back</button>
+        <button type="button" class="btn-back-arrow" onclick="backHome()" title="Back">&lt;</button>
         <span class="page-title">INBOX</span>
         <span></span>
       </div>
@@ -797,10 +853,10 @@
       </div>
     </section>
 
-    <!-- Full Page: Giveaway Area -->
+    <!-- Giveaway Page -->
     <section id="pageGiveaway" class="full-page hidden">
       <div class="page-header">
-        <button type="button" class="btn-dark" onclick="backHome()">Back</button>
+        <button type="button" class="btn-back-arrow" onclick="backHome()" title="Back">&lt;</button>
         <span class="page-title">GIVEAWAY AREA</span>
         <span></span>
       </div>
@@ -811,10 +867,10 @@
       </div>
     </section>
 
-    <!-- Full Page: VIP Support -->
+    <!-- Support Page -->
     <section id="pageSupport" class="full-page hidden">
       <div class="page-header">
-        <button type="button" class="btn-dark" onclick="backHome()">Back</button>
+        <button type="button" class="btn-back-arrow" onclick="backHome()" title="Back">&lt;</button>
         <span class="page-title">VIP SUPPORT</span>
         <span></span>
       </div>
@@ -828,10 +884,10 @@
       </div>
     </section>
 
-    <!-- Full Page: Top Buyers -->
+    <!-- Top Buyers Page -->
     <section id="pageTopBuyers" class="full-page hidden">
       <div class="page-header">
-        <button type="button" class="btn-dark" onclick="backHome()">Back</button>
+        <button type="button" class="btn-back-arrow" onclick="backHome()" title="Back">&lt;</button>
         <span class="page-title">TOP BUYERS</span>
         <span></span>
       </div>
@@ -841,43 +897,96 @@
       </div>
     </section>
 
-    <!-- Full Page: Menu & Account -->
+    <!-- Menu Page -->
     <section id="pageMenu" class="full-page hidden">
       <div class="page-header">
-        <button type="button" class="btn-dark" onclick="backHome()">Back</button>
+        <button type="button" class="btn-back-arrow" onclick="backHome()" title="Back">&lt;</button>
         <span class="page-title">MENU</span>
         <span></span>
       </div>
 
-      <div class="panel-card">
-        <div id="authGuestBox">
-          <div style="display:flex;gap:6px;margin-bottom:8px;">
-            <button type="button" class="btn-gold" style="flex:1;" id="tabBtnSignIn" onclick="switchAuthTab('signin')">Sign In</button>
-            <button type="button" class="btn-dark" style="flex:1;" id="tabBtnCreate" onclick="switchAuthTab('create')">Create Account</button>
-          </div>
-
-          <div id="formSignIn">
-            <input id="signInGmail" type="email" placeholder="Gmail (@gmail.com)" />
-            <button type="button" class="btn-gold" style="width:100%;" onclick="doSignIn()">Sign In</button>
-          </div>
-
-          <div id="formCreate" class="hidden">
-            <input id="regName" placeholder="Name" />
-            <input id="regGmail" type="email" placeholder="Gmail (@gmail.com)" />
-            <button type="button" class="btn-green" style="width:100%;" onclick="doCreateAccount()">Create Account</button>
-          </div>
+      <!-- Guest Auth Card (Sign In / Create Account / Forgot Password) -->
+      <div class="panel-card" id="authGuestBox">
+        <div style="display:flex;gap:6px;margin-bottom:10px;">
+          <button type="button" class="btn-gold" style="flex:1;" id="tabBtnSignIn" onclick="switchAuthTab('signin')">Sign In</button>
+          <button type="button" class="btn-dark" style="flex:1;" id="tabBtnCreate" onclick="switchAuthTab('create')">Create Account</button>
         </div>
 
-        <div id="authMemberBox" class="hidden">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <strong style="color:var(--gold-bright);">Account</strong>
-            <button type="button" class="btn-dark" onclick="doLogout()">Log Out</button>
+        <div id="formSignIn">
+          <input id="signInGmail" type="email" placeholder="Gmail (@gmail.com)" />
+          <input id="signInPassword" type="password" placeholder="Password" />
+          <div style="display:flex;justify-content:flex-end;margin-bottom:8px;">
+            <button type="button" class="link-btn" onclick="switchAuthTab('forgot')">Forgot Password?</button>
           </div>
-          <input id="editMemberName" placeholder="Edit Name" />
-          <button type="button" class="btn-gold" style="width:100%;" onclick="doSaveName()">Save Name</button>
+          <button type="button" class="btn-gold" style="width:100%;" onclick="doSignIn()">Sign In</button>
+        </div>
+
+        <div id="formCreate" class="hidden">
+          <input id="regName" placeholder="Name" />
+          <input id="regGmail" type="email" placeholder="Gmail (@gmail.com)" />
+          <input id="regPassword" type="password" placeholder="Password (အနည်းဆုံး ၆ လုံး)" />
+          <button type="button" class="btn-green" style="width:100%;" onclick="doCreateAccount()">Create Account</button>
+        </div>
+
+        <div id="formForgot" class="hidden">
+          <div class="muted" style="margin-bottom:6px;">Forgot Password — Gmail နဲ့ Password အသစ်ပြန်သတ်မှတ်ပါ</div>
+          <input id="forgotGmail" type="email" placeholder="Registered Gmail (@gmail.com)" />
+          <input id="forgotNewPassword" type="password" placeholder="New Password (အနည်းဆုံး ၆ လုံး)" />
+          <input id="forgotConfirmPassword" type="password" placeholder="Confirm New Password" />
+          <button type="button" class="btn-gold" style="width:100%;margin-bottom:6px;" onclick="doResetPassword()">Reset Password</button>
+          <button type="button" class="btn-dark" style="width:100%;" onclick="switchAuthTab('signin')">Sign In သို့ ပြန်သွားမည်</button>
         </div>
       </div>
 
+      <!-- Logged-in Member Card (No password re-entry required + Edit Account) -->
+      <div class="panel-card hidden" id="authMemberBox">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="color:var(--gold-bright);">Account Active</strong>
+          <button type="button" class="btn-dark" onclick="toggleEditAccount()">Edit Account</button>
+        </div>
+        <div class="muted" id="activeAccountSummary" style="margin-top:6px;"></div>
+
+        <div id="editAccountBox" class="hidden" style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(212,166,56,0.2);">
+          <div class="page-title" style="font-size:12px;margin-bottom:4px;">EDIT ACCOUNT</div>
+          <input id="editMemberName" placeholder="New Name" />
+          <input id="editMemberGmail" type="email" placeholder="New Gmail (@gmail.com)" />
+          <button type="button" class="btn-gold" style="width:100%;" onclick="doSaveAccountEdit()">Save Changes</button>
+        </div>
+      </div>
+
+      <!-- Recommended Shortcuts -->
+      <div class="panel-card">
+        <div class="page-title" style="font-size:12.5px;">SHORTCUTS</div>
+        <button type="button" class="menu-shortcut-btn" onclick="openPage('wallet')">
+          <span>Wallet &amp; Deposit</span>
+          <span>&gt;</span>
+        </button>
+        <button type="button" class="menu-shortcut-btn" onclick="openPage('orders')">
+          <span>Orders</span>
+          <span>&gt;</span>
+        </button>
+        <button type="button" class="menu-shortcut-btn" onclick="openPage('giveaway')">
+          <span>Giveaway Area</span>
+          <span>&gt;</span>
+        </button>
+        <button type="button" class="menu-shortcut-btn" onclick="openPage('topbuyers')">
+          <span>Top Buyers</span>
+          <span>&gt;</span>
+        </button>
+      </div>
+
+      <!-- Guide & Policy -->
+      <div class="panel-card">
+        <div class="page-title" style="font-size:12.5px;margin-bottom:4px;">GUIDE &amp; POLICY</div>
+        <div class="info-box">
+          <strong>How to Top Up:</strong> Wallet ထဲသို့ KPay / WavePay ဖြင့် ငွေဖြည့်ပြီး နှစ်သက်ရာ Game နှင့် Package ကို ရွေးချယ်ဝယ်ယူနိုင်ပါသည်။
+        </div>
+        <div class="info-box">
+          <strong>Privacy &amp; Policy:</strong> Account ၏ Gmail ကို လုံခြုံရေးအတွက် သီးသန့်ထားရှိပါသည်။ Order တင်ရာတွင် Player ID / Zone ID မှန်ကန်မှုကို သေချာစစ်ဆေးပါ။
+        </div>
+      </div>
+
+      <!-- Support Links -->
       <div class="panel-card">
         <div class="page-title" style="font-size:12.5px;margin-bottom:4px;">SUPPORT LINKS</div>
         <a class="support-link" href="https://t.me/your_channel" target="_blank">Telegram Channel</a>
@@ -886,12 +995,17 @@
         <a class="support-link" href="https://tiktok.com/@your_page" target="_blank">TikTok</a>
         <a class="support-link" href="viber://chat?number=09123456789" target="_blank">Viber</a>
       </div>
+
+      <!-- Sign Out at Bottom of Menu -->
+      <div id="signOutBottomWrap" class="hidden">
+        <button type="button" class="btn-danger" onclick="doSignOut()">Sign Out</button>
+      </div>
     </section>
 
-    <!-- Full Page: Server Selection -->
+    <!-- Server Selection Page -->
     <section id="serverScreen" class="full-page hidden">
       <div class="page-header">
-        <button type="button" class="btn-dark" onclick="backHome()">Back</button>
+        <button type="button" class="btn-back-arrow" onclick="backHome()" title="Back">&lt;</button>
         <span class="page-title" id="serverScreenTitle">Select Server</span>
         <span></span>
       </div>
@@ -899,10 +1013,10 @@
       <div id="serverListContainer"></div>
     </section>
 
-    <!-- Full Page: Package Selection -->
+    <!-- Package Selection Page -->
     <section id="packageScreen" class="full-page hidden">
       <div class="page-header">
-        <button type="button" class="btn-dark" onclick="backServerScreen()">Server</button>
+        <button type="button" class="btn-back-arrow" onclick="backServerScreen()" title="Back">&lt;</button>
         <span class="page-title" id="pkgScreenTitle">Packages</span>
         <span class="muted">Wallet: <strong id="pkgScreenWallet" style="color:var(--gold-bright);">0 Ks</strong></span>
       </div>
@@ -969,7 +1083,6 @@
   </div>
 
   <script>
-    // Prevent pinch/ctrl zoom & context menu / copy / drag
     document.addEventListener("contextmenu", e => e.preventDefault());
     document.addEventListener("copy", e => e.preventDefault());
     document.addEventListener("cut", e => e.preventDefault());
@@ -1023,7 +1136,7 @@
       ]
     };
 
-    let state = JSON.parse(localStorage.getItem("sz_exact_layout_v4") || "null") || {
+    let state = JSON.parse(localStorage.getItem("sz_exact_layout_v5_5") || "null") || {
       accounts: [],
       sessionEmail: null,
       wallet: 0,
@@ -1037,10 +1150,9 @@
     let selServer = null;
     let selPkgIdx = 0;
     let checkedIgn = "";
-    let activePage = "home";
 
     function saveState() {
-      localStorage.setItem("sz_exact_layout_v4", JSON.stringify(state));
+      localStorage.setItem("sz_exact_layout_v5_5", JSON.stringify(state));
       renderAll();
     }
 
@@ -1073,7 +1185,6 @@
     }
 
     function openPage(page) {
-      activePage = page;
       hideAllViews();
 
       const map = {
@@ -1097,6 +1208,7 @@
         setActiveDock("topbuyers");
       } else if (page === "menu") {
         setActiveDock("menu");
+        document.getElementById("editAccountBox").classList.add("hidden");
       } else {
         setActiveDock("home");
       }
@@ -1114,48 +1226,128 @@
     function switchAuthTab(mode) {
       document.getElementById("formSignIn").classList.toggle("hidden", mode !== "signin");
       document.getElementById("formCreate").classList.toggle("hidden", mode !== "create");
+      document.getElementById("formForgot").classList.toggle("hidden", mode !== "forgot");
+
       document.getElementById("tabBtnSignIn").className = mode === "signin" ? "btn-gold" : "btn-dark";
       document.getElementById("tabBtnCreate").className = mode === "create" ? "btn-gold" : "btn-dark";
       document.getElementById("tabBtnSignIn").style.flex = "1";
       document.getElementById("tabBtnCreate").style.flex = "1";
     }
 
-    function isGmail(v) { return /^[a-zA-Z0-9._%+-]+@gmail\.com$/i.test(v.trim()); }
+    function isRealGmail(v) {
+      return /^[a-zA-Z0-9](?:[a-zA-Z0-9._%+-]{0,62}[a-zA-Z0-9])?@gmail\.com$/i.test(v.trim());
+    }
+
+    function maskGmail(gmail) {
+      const [local, domain] = gmail.split("@");
+      if (!local || !domain) return "Private";
+      if (local.length <= 2) return local[0] + "*@" + domain;
+      return local.slice(0, 2) + "***@" + domain;
+    }
 
     function doCreateAccount() {
       const name = document.getElementById("regName").value.trim();
       const gmail = document.getElementById("regGmail").value.trim().toLowerCase();
-      if (!name) return alert("Name ထည့်ပေးပါ။");
-      if (!isGmail(gmail)) return alert("Gmail (@gmail.com) ထည့်ပေးပါ။");
-      if (state.accounts.some(a => a.gmail === gmail)) return alert("Account ရှိပြီးသား ဖြစ်ပါသည်။");
-      state.accounts.push({ uid: "SZ-" + Math.floor(100000 + Math.random() * 900000), name, gmail });
+      const password = document.getElementById("regPassword").value;
+
+      if (!name) return alert("နာမည် ထည့်ပေးပါ။");
+      if (!isRealGmail(gmail)) return alert("မှန်ကန်သော Gmail (@gmail.com) ထည့်ပေးပါ။");
+      if (!password || password.length < 6) return alert("Password ကို အနည်းဆုံး ၆ လုံး ထည့်ပေးပါ။");
+      if (state.accounts.some(a => a.gmail === gmail)) return alert("ဤ Gmail ဖြင့် Account ဖွင့်ပြီးသား ဖြစ်ပါသည်။");
+
+      state.accounts.push({ name, gmail, password });
       state.sessionEmail = gmail;
-      state.notis.unshift("Account created: " + gmail);
+      state.notis.unshift("Account created: " + name);
+
       document.getElementById("regName").value = "";
       document.getElementById("regGmail").value = "";
+      document.getElementById("regPassword").value = "";
       saveState();
     }
 
     function doSignIn() {
       const gmail = document.getElementById("signInGmail").value.trim().toLowerCase();
-      if (!isGmail(gmail)) return alert("မှန်ကန်သော @gmail.com ထည့်ပေးပါ။");
+      const password = document.getElementById("signInPassword").value;
+
+      if (!isRealGmail(gmail)) return alert("မှန်ကန်သော @gmail.com ထည့်ပေးပါ။");
+      if (!password) return alert("Password ထည့်ပေးပါ။");
+
       const acc = state.accounts.find(a => a.gmail === gmail);
       if (!acc) return alert("Account မရှိသေးပါ။ Create Account မှ အရင်ဖွင့်ပါ။");
+      if (acc.password !== password) return alert("Password မှားယွင်းနေပါသည်။");
+
       state.sessionEmail = acc.gmail;
-      state.notis.unshift("Signed in: " + acc.gmail);
+      state.notis.unshift("Signed in: " + acc.name);
+
       document.getElementById("signInGmail").value = "";
+      document.getElementById("signInPassword").value = "";
       saveState();
     }
 
-    function doLogout() { state.sessionEmail = null; saveState(); }
+    function doResetPassword() {
+      const gmail = document.getElementById("forgotGmail").value.trim().toLowerCase();
+      const newPass = document.getElementById("forgotNewPassword").value;
+      const confirmPass = document.getElementById("forgotConfirmPassword").value;
 
-    function doSaveName() {
+      if (!isRealGmail(gmail)) return alert("မှန်ကန်သော @gmail.com ထည့်ပေးပါ။");
+      if (!newPass || newPass.length < 6) return alert("Password အသစ်ကို အနည်းဆုံး ၆ လုံး ထည့်ပေးပါ။");
+      if (newPass !== confirmPass) return alert("Password နှစ်ခု တူညီမှု မရှိပါ။");
+
+      const acc = state.accounts.find(a => a.gmail === gmail);
+      if (!acc) return alert("ထို Gmail ဖြင့် မှတ်ပုံတင်ထားသော Account မရှိပါ။");
+
+      acc.password = newPass;
+      state.notis.unshift("Password updated for " + acc.name);
+
+      document.getElementById("forgotGmail").value = "";
+      document.getElementById("forgotNewPassword").value = "";
+      document.getElementById("forgotConfirmPassword").value = "";
+      alert("Password ပြောင်းလဲပြီးပါပြီ။ Sign In ဝင်နိုင်ပါပြီ။");
+      switchAuthTab("signin");
+      saveState();
+    }
+
+    function toggleEditAccount() {
       const m = currentMember();
       if (!m) return;
-      const n = document.getElementById("editMemberName").value.trim();
-      if (!n) return;
-      m.name = n;
-      state.notis.unshift("Name updated.");
+      const box = document.getElementById("editAccountBox");
+      box.classList.toggle("hidden");
+      document.getElementById("editMemberName").value = m.name;
+      document.getElementById("editMemberGmail").value = m.gmail;
+    }
+
+    function doSaveAccountEdit() {
+      const m = currentMember();
+      if (!m) return;
+
+      const newName = document.getElementById("editMemberName").value.trim();
+      const newGmail = document.getElementById("editMemberGmail").value.trim().toLowerCase();
+
+      if (!newName) return alert("နာမည် ထည့်ပေးပါ။");
+      if (!isRealGmail(newGmail)) return alert("မှန်ကန်သော @gmail.com ထည့်ပေးပါ။");
+
+      if (newGmail !== m.gmail && state.accounts.some(a => a.gmail === newGmail)) {
+        return alert("ဤ Gmail ကို အခြား Account တွင် အသုံးပြုထားပြီး ဖြစ်ပါသည်။");
+      }
+
+      const oldGmail = m.gmail;
+      m.name = newName;
+      m.gmail = newGmail;
+      state.sessionEmail = newGmail;
+      if (oldGmail !== newGmail) {
+        state.notis.unshift("Account Gmail updated.");
+      } else {
+        state.notis.unshift("Account name updated.");
+      }
+
+      document.getElementById("editAccountBox").classList.add("hidden");
+      saveState();
+    }
+
+    function doSignOut() {
+      state.sessionEmail = null;
+      document.getElementById("editAccountBox").classList.add("hidden");
+      switchAuthTab("signin");
       saveState();
     }
 
@@ -1165,7 +1357,7 @@
       const slip = document.getElementById("topupSlipInput").value.trim();
       if (!amount || amount <= 0 || !slip) return alert("ငွေပမာဏ နဲ့ Slip ထည့်ပါ။");
       const m = currentMember();
-      const tag = m ? `${m.uid} (${m.gmail})` : "Guest";
+      const tag = m ? `${m.name} (${m.gmail})` : "Guest";
       const req = {
         id: "WR" + Date.now().toString().slice(-6),
         customer_code: tag,
@@ -1261,7 +1453,7 @@
 
       state.wallet -= pkg.price;
       const m = currentMember();
-      const tag = m ? `${m.uid} (${m.gmail})` : "Guest";
+      const tag = m ? `${m.name} (${m.gmail})` : "Guest";
       const fullId = selGame === "MLBB" ? `${pid} (${zid})` : pid;
 
       const order = {
@@ -1354,20 +1546,18 @@
       const m = currentMember();
       document.getElementById("authGuestBox").classList.toggle("hidden", !!m);
       document.getElementById("authMemberBox").classList.toggle("hidden", !m);
+      document.getElementById("signOutBottomWrap").classList.toggle("hidden", !m);
 
       if (m) {
         document.getElementById("cardMemberName").textContent = m.name.toUpperCase();
-        document.getElementById("cardMemberId").textContent = "ID: " + m.uid;
+        document.getElementById("cardMemberGmail").textContent = "Gmail: " + maskGmail(m.gmail);
         document.getElementById("cardMemberWallet").textContent = wKyat;
-        document.getElementById("cardMemberRank").textContent = "Member Rank (Inactive)";
-        document.getElementById("cardMemberBar").style.width = "10%";
-        document.getElementById("editMemberName").value = m.name;
+        document.getElementById("activeAccountSummary").innerHTML =
+          `<strong>Name:</strong> ${m.name}<br><strong>Gmail:</strong> ${maskGmail(m.gmail)} (Private)`;
       } else {
         document.getElementById("cardMemberName").textContent = "GUEST";
-        document.getElementById("cardMemberId").textContent = "ID: SZ-000000";
+        document.getElementById("cardMemberGmail").textContent = "Gmail: Private";
         document.getElementById("cardMemberWallet").textContent = wKyat;
-        document.getElementById("cardMemberRank").textContent = "Member Rank (Inactive)";
-        document.getElementById("cardMemberBar").style.width = "0%";
       }
 
       document.getElementById("walletHistBody").innerHTML = state.walletHistory.map(w => `
