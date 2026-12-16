@@ -2,7 +2,7 @@
 <html lang="my">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>SAFEZONE GAMING STORE</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -13,8 +13,8 @@
       --bg-top: #09261d;
       --bg-mid: #051610;
       --bg-bot: #020907;
-      --card-bg: rgba(8, 28, 21, 0.9);
-      --card-bg-2: rgba(12, 39, 30, 0.94);
+      --card-bg: rgba(8, 28, 21, 0.92);
+      --card-bg-2: rgba(12, 39, 30, 0.96);
       --gold: #d4a638;
       --gold-bright: #f3ca52;
       --gold-dim: rgba(212, 166, 56, 0.36);
@@ -29,10 +29,30 @@
       --font-body: 'Plus Jakarta Sans', 'Noto Sans Myanmar', sans-serif;
     }
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    input, textarea, select {
+      -webkit-user-select: text;
+      -moz-user-select: text;
+      -ms-user-select: text;
+      user-select: text;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      touch-action: pan-y;
+    }
 
     body {
-      margin: 0;
       font-family: var(--font-body);
       background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 48%, var(--bg-bot) 100%);
       background-attachment: fixed;
@@ -42,6 +62,12 @@
       justify-content: center;
     }
 
+    img {
+      -webkit-user-drag: none;
+      user-drag: none;
+      pointer-events: none;
+    }
+
     .app-shell {
       width: 100%;
       max-width: 440px;
@@ -49,7 +75,7 @@
       display: flex;
       flex-direction: column;
       position: relative;
-      padding-bottom: 70px;
+      padding-bottom: 74px;
     }
 
     .top-bar {
@@ -60,27 +86,38 @@
       align-items: center;
       justify-content: space-between;
       padding: 10px 12px;
-      background: rgba(6, 22, 16, 0.95);
+      background: rgba(6, 22, 16, 0.96);
       backdrop-filter: blur(10px);
-      border-bottom: none;
     }
 
     .brand-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
 
-    .sz-logo-frame {
+    /* Logo slot kept ready for user's own image/artwork like banner slots */
+    .sz-logo-slot {
+      position: relative;
       width: 40px;
       height: 40px;
       flex-shrink: 0;
       border-radius: 10px;
       overflow: hidden;
-      border: 1.2px solid rgba(243, 202, 82, 0.55);
-      background: #061812;
-      box-shadow: 0 0 12px rgba(212, 166, 56, 0.22);
-      display: grid;
-      place-items: center;
+      border: 1px dashed rgba(243, 202, 82, 0.45);
+      background: radial-gradient(circle at 50% 50%, rgba(24, 108, 78, 0.25) 0%, rgba(7, 26, 19, 0.12) 78%, transparent 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
     }
 
-    .sz-logo-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .logo-slot-label {
+      font-family: var(--font-display);
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: var(--gold-bright);
+      line-height: 1.1;
+    }
+
     .brand-text-wrap { line-height: 1.12; min-width: 0; }
 
     .brand-title {
@@ -138,6 +175,9 @@
       place-items: center;
       cursor: pointer;
       color: var(--gold-bright);
+      background: none;
+      border: none;
+      padding: 0;
     }
 
     .bell-badge {
@@ -176,7 +216,6 @@
       gap: 7px;
       padding: 6px 12px;
       background: rgba(5, 19, 14, 0.92);
-      border-bottom: none;
       font-size: 11px;
       overflow: hidden;
     }
@@ -379,9 +418,33 @@
     .member-progress-track { margin-top: 5px; width: 100%; height: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
     .member-progress-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #c69222, #f3ca52); }
 
-    .panel-card { background: var(--card-bg); border: 1px solid var(--gold-dim); border-radius: 13px; padding: 12px; }
-    .sub-screen { padding: 12px; }
-    .sub-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .panel-card { background: var(--card-bg); border: 1px solid var(--gold-dim); border-radius: 13px; padding: 12px; margin-bottom: 10px; }
+
+    /* Full screen pages (replaces homeView completely without floating home select look) */
+    .full-page {
+      flex: 1;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: calc(100vh - 74px);
+    }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(212, 166, 56, 0.22);
+    }
+
+    .page-title {
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      color: var(--gold-bright);
+    }
 
     .btn-gold {
       background: linear-gradient(180deg, #f3ca52 0%, #c69222 100%);
@@ -412,7 +475,7 @@
       color: #ffffff;
       border: none;
       border-radius: 8px;
-      padding: 8px 12px;
+      padding: 9px 12px;
       font-size: 12px;
       font-weight: 800;
       cursor: pointer;
@@ -449,113 +512,71 @@
     .muted { color: var(--muted); font-size: 11px; }
     .hidden { display: none !important; }
 
-    .scrim {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.65);
-      backdrop-filter: blur(4px);
-      z-index: 40;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .scrim.open { opacity: 1; pointer-events: auto; }
-
-    .right-drawer {
-      position: fixed;
-      top: 8px;
-      right: -332px;
-      width: 304px;
-      max-width: 86vw;
-      height: calc(100vh - 16px);
-      background: linear-gradient(165deg, #0b2c21 0%, #051610 65%, #030e0a 100%);
-      border: 1.2px solid var(--gold);
-      border-radius: 18px 0 0 18px;
-      box-shadow: -12px 0 32px rgba(0, 0, 0, 0.65), inset 1px 0 14px rgba(243, 202, 82, 0.14);
-      z-index: 50;
-      padding: 14px 13px;
-      overflow-y: auto;
-      transition: right 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .right-drawer.open { right: 0; }
-
     .support-link {
       display: block;
-      padding: 7px 9px;
-      margin-top: 6px;
-      border-radius: 8px;
+      padding: 9px 11px;
+      margin-top: 7px;
+      border-radius: 9px;
       background: var(--card-bg-2);
-      border: 1px solid rgba(212, 166, 56, 0.22);
+      border: 1px solid rgba(212, 166, 56, 0.25);
       color: var(--text);
       text-decoration: none;
-      font-size: 11.5px;
+      font-size: 12px;
+      font-weight: 600;
     }
 
+    /* Bottom Dock matching reference image (4 clean columns, no pill/box over active item) */
     .bottom-dock {
       position: fixed;
-      bottom: 6px;
+      bottom: 0;
       left: 50%;
       transform: translateX(-50%);
-      width: calc(100% - 16px);
-      max-width: 424px;
-      height: 54px;
-      border-radius: 16px;
-      background: var(--dock-bg);
-      border: 1px solid var(--dock-line);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(243, 202, 82, 0.22);
+      width: 100%;
+      max-width: 440px;
+      height: 58px;
+      background: linear-gradient(180deg, #071e16 0%, #04120d 100%);
+      border-top: 1px solid rgba(243, 202, 82, 0.22);
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      padding: 4px;
-      z-index: 25;
-      overflow: hidden;
-    }
-
-    .dock-pill-slider {
-      position: absolute;
-      top: 4px;
-      bottom: 4px;
-      left: 4px;
-      width: calc((100% - 8px) / 4);
-      border-radius: 12px;
-      background: linear-gradient(180deg, rgba(243, 202, 82, 0.24) 0%, rgba(20, 83, 60, 0.62) 100%);
-      border: 1px solid rgba(243, 202, 82, 0.48);
-      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-      pointer-events: none;
-      z-index: 0;
+      z-index: 30;
     }
 
     .nav-tab {
-      position: relative;
-      z-index: 1;
       background: none;
       border: none;
-      color: #9ec0b2;
+      color: #8ea99e;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 2px;
-      font-family: var(--font-display);
-      font-size: 10px;
+      gap: 3px;
+      font-family: var(--font-body);
+      font-size: 10.5px;
       font-weight: 600;
       cursor: pointer;
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), color 0.22s ease;
+      padding: 0;
     }
 
-    .nav-tab.active { color: var(--gold-bright); transform: translateY(-2px); }
-    .nav-tab-ico { display: grid; place-items: center; transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
-    .nav-tab.active .nav-tab-ico { transform: scale(1.1); }
+    .nav-tab.active {
+      color: var(--gold-bright);
+      font-weight: 700;
+    }
 
-    table { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 6px; }
-    th, td { border-bottom: 1px solid rgba(212, 166, 56, 0.16); padding: 5px 4px; text-align: left; }
+    .nav-tab-ico {
+      display: grid;
+      place-items: center;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 8px; }
+    th, td { border-bottom: 1px solid rgba(212, 166, 56, 0.16); padding: 6px 4px; text-align: left; }
   </style>
 </head>
 <body>
   <div class="app-shell">
     <header id="topBar" class="top-bar">
       <div class="brand-left">
-        <div class="sz-logo-frame">
-          <img class="sz-logo-img" src="data:image/png;base64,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" alt="SAFEZONE Logo" />
+        <div class="sz-logo-slot" id="logoArtSlot">
+          <div class="logo-slot-label">LOGO</div>
         </div>
         <div class="brand-text-wrap">
           <div class="brand-title">SAFEZONE</div>
@@ -564,20 +585,20 @@
       </div>
 
       <div class="top-right-actions">
-        <button type="button" class="wallet-chip" onclick="openPanel('wallet')">
+        <button type="button" class="wallet-chip" onclick="openPage('wallet')">
           <span id="topWalletVal">0 Ks</span>
           <span class="wallet-plus-circle">+</span>
         </button>
 
-        <div class="bell-wrap" onclick="openPanel('noti')" title="Notifications">
+        <button type="button" class="bell-wrap" onclick="openPage('inbox')" title="Inbox">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
             <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
           </svg>
           <span class="bell-badge hidden" id="topBellVal">0</span>
-        </div>
+        </button>
 
-        <button type="button" class="hamburger-btn" onclick="toggleDrawer(true)" title="Menu">☰</button>
+        <button type="button" class="hamburger-btn" onclick="openPage('menu')" title="Menu">☰</button>
       </div>
     </header>
 
@@ -611,7 +632,7 @@
       </section>
 
       <section class="quick-grid">
-        <button type="button" class="quick-tile" onclick="openPanel('wallet')">
+        <button type="button" class="quick-tile" onclick="openPage('wallet')">
           <div class="quick-icon">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path>
@@ -626,7 +647,7 @@
           <span class="quick-arrow">&gt;</span>
         </button>
 
-        <button type="button" class="quick-tile" onclick="openPanel('orders')">
+        <button type="button" class="quick-tile" onclick="openPage('orders')">
           <div class="quick-icon">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path>
@@ -635,12 +656,12 @@
             </svg>
           </div>
           <div class="quick-meta">
-            <div class="quick-title">TRACK ORDERS</div>
+            <div class="quick-title">ORDERS</div>
             <div class="quick-sub">အော်ဒါများ • စစ်ဆေးရန်</div>
           </div>
         </button>
 
-        <button type="button" class="quick-tile" onclick="openPanel('giveaway')">
+        <button type="button" class="quick-tile" onclick="openPage('giveaway')">
           <div class="quick-icon">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <rect x="3" y="8" width="18" height="4" rx="1"></rect>
@@ -655,7 +676,7 @@
           </div>
         </button>
 
-        <button type="button" class="quick-tile" onclick="openPanel('support')">
+        <button type="button" class="quick-tile" onclick="openPage('support')">
           <div class="quick-icon">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
@@ -669,55 +690,9 @@
         </button>
       </section>
 
-      <section id="infoPanel" class="panel-card hidden">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <strong id="infoPanelTitle" style="color:var(--gold-bright);">Panel</strong>
-          <button type="button" class="btn-dark" onclick="closePanel()">✕</button>
-        </div>
-
-        <div id="tabWallet" class="hidden" style="margin-top:8px;">
-          <div>Balance: <strong id="panelWalletVal" style="color:var(--gold-bright);">0 Ks</strong></div>
-          <div class="muted">KPay: 09-123456789 • WavePay: 09-987654321</div>
-          <select id="payMethodSel">
-            <option value="KPay">KPay</option>
-            <option value="WavePay">WavePay</option>
-          </select>
-          <input id="topupAmtInput" type="number" placeholder="ငွေပမာဏ (Ks)" />
-          <input id="topupSlipInput" placeholder="Slip Ref / Last 6 digits" />
-          <button type="button" class="btn-green" style="width:100%;" onclick="submitTopup()">Wallet ဖြည့်ရန် တင်မည်</button>
-          <table>
-            <thead><tr><th>Type</th><th>Amount</th><th>Note</th></tr></thead>
-            <tbody id="walletHistBody"></tbody>
-          </table>
-        </div>
-
-        <div id="tabOrders" class="hidden" style="margin-top:8px;">
-          <table>
-            <thead><tr><th>Order</th><th>Game/Server</th><th>ID/IGN</th><th>Package</th><th>Status</th></tr></thead>
-            <tbody id="ordersBody"></tbody>
-          </table>
-        </div>
-
-        <div id="tabGiveaway" class="hidden" style="margin-top:8px;">
-          <div class="muted">Giveaway အစီအစဉ်များကို Telegram Channel တွင် တင်ပေးပါမည်။</div>
-        </div>
-
-        <div id="tabSupport" class="hidden" style="margin-top:8px;">
-          <a class="support-link" href="https://t.me/your_channel" target="_blank">Telegram Channel</a>
-          <a class="support-link" href="https://t.me/your_admin" target="_blank">Admin Telegram</a>
-          <a class="support-link" href="https://facebook.com/your_page" target="_blank">Facebook Page</a>
-          <a class="support-link" href="https://tiktok.com/@your_page" target="_blank">TikTok</a>
-          <a class="support-link" href="viber://chat?number=09123456789" target="_blank">Viber</a>
-        </div>
-
-        <div id="tabNoti" class="hidden" style="margin-top:8px;">
-          <div id="notiBody" class="muted">No notifications</div>
-        </div>
-      </section>
-
       <div class="games-header-row">
         <span class="games-section-title">TOP UP GAMES</span>
-        <button type="button" class="view-all-btn" onclick="openPanel('orders')">View All &gt;</button>
+        <button type="button" class="view-all-btn" onclick="openPage('orders')">View All &gt;</button>
       </div>
 
       <section class="games-grid">
@@ -759,53 +734,122 @@
       </section>
     </main>
 
-    <section id="serverScreen" class="sub-screen hidden">
-      <div class="sub-top">
-        <button type="button" class="btn-dark" onclick="backHome()">← Home</button>
-        <strong id="serverScreenTitle" style="color:var(--gold-bright);">Select Server</strong>
+    <!-- Full Page: Wallet (Deposit + Wallet Top Up History) -->
+    <section id="pageWallet" class="full-page hidden">
+      <div class="page-header">
+        <button type="button" class="btn-dark" onclick="backHome()">Back</button>
+        <span class="page-title">WALLET</span>
         <span></span>
-      </div>
-      <div class="muted" style="margin-bottom:8px;">Server ခွဲတစ်ခုကို ရွေးချယ်ပါ—</div>
-      <div id="serverListContainer"></div>
-    </section>
-
-    <section id="packageScreen" class="sub-screen hidden">
-      <div class="sub-top">
-        <button type="button" class="btn-dark" onclick="backServerScreen()">← Server</button>
-        <strong id="pkgScreenTitle" style="color:var(--gold-bright);">Packages</strong>
-        <span class="muted">Wallet: <strong id="pkgScreenWallet" style="color:var(--gold-bright);">0 Ks</strong></span>
       </div>
 
       <div class="panel-card">
-        <div class="muted" id="pkgGameServerLabel">Game • Server</div>
+        <div class="muted">Current Balance</div>
+        <div id="panelWalletVal" style="font-family:var(--font-display);font-size:20px;font-weight:700;color:var(--gold-bright);margin-top:2px;">0 Ks</div>
+        <div class="muted" style="margin-top:6px;">KPay: 09-123456789 • WavePay: 09-987654321</div>
+      </div>
 
-        <label style="display:block;margin-top:8px;font-size:11.5px;font-weight:700;">Player ID</label>
-        <input id="playerIdInput" placeholder="Player ID ထည့်ပါ" />
+      <div class="panel-card">
+        <div class="page-title" style="font-size:12.5px;margin-bottom:6px;">DEPOSIT</div>
+        <select id="payMethodSel">
+          <option value="KPay">KPay</option>
+          <option value="WavePay">WavePay</option>
+        </select>
+        <input id="topupAmtInput" type="number" placeholder="ငွေပမာဏ (Ks)" />
+        <input id="topupSlipInput" placeholder="Slip Ref / Last 6 digits" />
+        <button type="button" class="btn-green" style="width:100%;" onclick="submitTopup()">Wallet ဖြည့်ရန် တင်မည်</button>
+      </div>
 
-        <label id="zoneIdLabel" style="display:block;font-size:11.5px;font-weight:700;">Zone ID</label>
-        <input id="zoneIdInput" placeholder="Zone ID ထည့်ပါ" />
-
-        <button type="button" class="btn-gold" onclick="verifyIgn()">Check In-Game Name</button>
-        <div id="ignOutput" class="muted" style="margin:6px 0;font-weight:800;color:var(--gold-bright);"></div>
-
-        <label style="display:block;font-size:11.5px;font-weight:700;">Package ရွေးချယ်ပါ</label>
-        <div id="packageListContainer"></div>
-
-        <button type="button" class="btn-green" style="width:100%;padding:9px;margin-top:6px;" onclick="buyPackage()">
-          Wallet ဖြင့် ဝယ်ယူမည်
-        </button>
-        <div id="buyStatusMsg" class="muted" style="margin-top:7px;"></div>
+      <div class="panel-card">
+        <div class="page-title" style="font-size:12.5px;">WALLET TOP UP HISTORY</div>
+        <table>
+          <thead><tr><th>Type</th><th>Amount</th><th>Note</th></tr></thead>
+          <tbody id="walletHistBody"></tbody>
+        </table>
       </div>
     </section>
 
-    <div id="drawerScrim" class="scrim" onclick="toggleDrawer(false)"></div>
-    <aside id="sideDrawer" class="right-drawer">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <strong style="font-family:var(--font-display);color:var(--gold-bright);">SAFEZONE MENU</strong>
-        <button type="button" class="btn-dark" onclick="toggleDrawer(false)">✕</button>
+    <!-- Full Page: Orders -->
+    <section id="pageOrders" class="full-page hidden">
+      <div class="page-header">
+        <button type="button" class="btn-dark" onclick="backHome()">Back</button>
+        <span class="page-title">ORDERS</span>
+        <span></span>
       </div>
 
-      <div class="panel-card" style="margin-top:10px;">
+      <div class="panel-card">
+        <table>
+          <thead><tr><th>Order</th><th>Game/Server</th><th>ID/IGN</th><th>Package</th><th>Status</th></tr></thead>
+          <tbody id="ordersBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Full Page: Inbox -->
+    <section id="pageInbox" class="full-page hidden">
+      <div class="page-header">
+        <button type="button" class="btn-dark" onclick="backHome()">Back</button>
+        <span class="page-title">INBOX</span>
+        <span></span>
+      </div>
+
+      <div class="panel-card">
+        <div id="notiBody" class="muted">No messages</div>
+      </div>
+    </section>
+
+    <!-- Full Page: Giveaway Area -->
+    <section id="pageGiveaway" class="full-page hidden">
+      <div class="page-header">
+        <button type="button" class="btn-dark" onclick="backHome()">Back</button>
+        <span class="page-title">GIVEAWAY AREA</span>
+        <span></span>
+      </div>
+
+      <div class="panel-card">
+        <div class="page-title" style="font-size:12.5px;margin-bottom:6px;">ACTIVE GIVEAWAYS</div>
+        <div class="muted">Giveaway အစီအစဉ်များကို Telegram Channel တွင် တင်ပေးပါမည်။</div>
+      </div>
+    </section>
+
+    <!-- Full Page: VIP Support -->
+    <section id="pageSupport" class="full-page hidden">
+      <div class="page-header">
+        <button type="button" class="btn-dark" onclick="backHome()">Back</button>
+        <span class="page-title">VIP SUPPORT</span>
+        <span></span>
+      </div>
+
+      <div class="panel-card">
+        <a class="support-link" href="https://t.me/your_channel" target="_blank">Telegram Channel</a>
+        <a class="support-link" href="https://t.me/your_admin" target="_blank">Admin Telegram</a>
+        <a class="support-link" href="https://facebook.com/your_page" target="_blank">Facebook Page</a>
+        <a class="support-link" href="https://tiktok.com/@your_page" target="_blank">TikTok</a>
+        <a class="support-link" href="viber://chat?number=09123456789" target="_blank">Viber</a>
+      </div>
+    </section>
+
+    <!-- Full Page: Top Buyers -->
+    <section id="pageTopBuyers" class="full-page hidden">
+      <div class="page-header">
+        <button type="button" class="btn-dark" onclick="backHome()">Back</button>
+        <span class="page-title">TOP BUYERS</span>
+        <span></span>
+      </div>
+
+      <div class="panel-card">
+        <div class="muted">Top Buyers leaderboard data will appear here.</div>
+      </div>
+    </section>
+
+    <!-- Full Page: Menu & Account -->
+    <section id="pageMenu" class="full-page hidden">
+      <div class="page-header">
+        <button type="button" class="btn-dark" onclick="backHome()">Back</button>
+        <span class="page-title">MENU</span>
+        <span></span>
+      </div>
+
+      <div class="panel-card">
         <div id="authGuestBox">
           <div style="display:flex;gap:6px;margin-bottom:8px;">
             <button type="button" class="btn-gold" style="flex:1;" id="tabBtnSignIn" onclick="switchAuthTab('signin')">Sign In</button>
@@ -834,63 +878,89 @@
         </div>
       </div>
 
-      <div class="panel-card" style="margin-top:10px;">
-        <button type="button" class="choice-btn" style="margin-bottom:0;" onclick="toggleDrawerSupport()">
-          <span>Support Links</span> <span id="drawerSupArrow">▼</span>
-        </button>
-        <div id="drawerSupportList" class="hidden">
-          <a class="support-link" href="https://t.me/your_channel" target="_blank">Telegram Channel</a>
-          <a class="support-link" href="https://t.me/your_admin" target="_blank">Admin Telegram</a>
-          <a class="support-link" href="https://facebook.com/your_page" target="_blank">Facebook Page</a>
-          <a class="support-link" href="https://tiktok.com/@your_page" target="_blank">TikTok</a>
-          <a class="support-link" href="viber://chat?number=09123456789" target="_blank">Viber</a>
-        </div>
+      <div class="panel-card">
+        <div class="page-title" style="font-size:12.5px;margin-bottom:4px;">SUPPORT LINKS</div>
+        <a class="support-link" href="https://t.me/your_channel" target="_blank">Telegram Channel</a>
+        <a class="support-link" href="https://t.me/your_admin" target="_blank">Admin Telegram</a>
+        <a class="support-link" href="https://facebook.com/your_page" target="_blank">Facebook Page</a>
+        <a class="support-link" href="https://tiktok.com/@your_page" target="_blank">TikTok</a>
+        <a class="support-link" href="viber://chat?number=09123456789" target="_blank">Viber</a>
       </div>
-    </aside>
+    </section>
+
+    <!-- Full Page: Server Selection -->
+    <section id="serverScreen" class="full-page hidden">
+      <div class="page-header">
+        <button type="button" class="btn-dark" onclick="backHome()">Back</button>
+        <span class="page-title" id="serverScreenTitle">Select Server</span>
+        <span></span>
+      </div>
+      <div class="muted">Server ခွဲတစ်ခုကို ရွေးချယ်ပါ</div>
+      <div id="serverListContainer"></div>
+    </section>
+
+    <!-- Full Page: Package Selection -->
+    <section id="packageScreen" class="full-page hidden">
+      <div class="page-header">
+        <button type="button" class="btn-dark" onclick="backServerScreen()">Server</button>
+        <span class="page-title" id="pkgScreenTitle">Packages</span>
+        <span class="muted">Wallet: <strong id="pkgScreenWallet" style="color:var(--gold-bright);">0 Ks</strong></span>
+      </div>
+
+      <div class="panel-card">
+        <div class="muted" id="pkgGameServerLabel">Game • Server</div>
+
+        <label style="display:block;margin-top:8px;font-size:11.5px;font-weight:700;">Player ID</label>
+        <input id="playerIdInput" placeholder="Player ID ထည့်ပါ" />
+
+        <label id="zoneIdLabel" style="display:block;font-size:11.5px;font-weight:700;">Zone ID</label>
+        <input id="zoneIdInput" placeholder="Zone ID ထည့်ပါ" />
+
+        <button type="button" class="btn-gold" onclick="verifyIgn()">Check In-Game Name</button>
+        <div id="ignOutput" class="muted" style="margin:6px 0;font-weight:800;color:var(--gold-bright);"></div>
+
+        <label style="display:block;font-size:11.5px;font-weight:700;">Package ရွေးချယ်ပါ</label>
+        <div id="packageListContainer"></div>
+
+        <button type="button" class="btn-green" style="width:100%;margin-top:6px;" onclick="buyPackage()">
+          Wallet ဖြင့် ဝယ်ယူမည်
+        </button>
+        <div id="buyStatusMsg" class="muted" style="margin-top:7px;"></div>
+      </div>
+    </section>
 
     <nav class="bottom-dock">
-      <div class="dock-pill-slider" id="dockSlider"></div>
-
-      <button type="button" class="nav-tab active" id="dockHome" onclick="setDockIndex(0); backHome();">
+      <button type="button" class="nav-tab active" id="dockHome" onclick="backHome()">
         <span class="nav-tab-ico">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 3l9 7v11h-6v-6H9v6H3V10l9-7z"></path>
           </svg>
         </span>
         <span>Home</span>
       </button>
 
-      <button type="button" class="nav-tab" id="dockOrders" onclick="setDockIndex(1); backHome(); openPanel('orders');">
+      <button type="button" class="nav-tab" id="dockOrders" onclick="openPage('orders')">
         <span class="nav-tab-ico">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
-            <line x1="3" y1="6" x2="21" y2="6"></line>
-            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6 2h12l1 4H5l1-4zm-1 6h14l1 13H4L5 8zm5 3v2a2 2 0 0 0 4 0v-2h-1.5v2a.5.5 0 0 1-1 0v-2H10z"></path>
           </svg>
         </span>
         <span>Orders</span>
       </button>
 
-      <button type="button" class="nav-tab" id="dockTop" onclick="setDockIndex(2); backHome(); openPanel('wallet');">
+      <button type="button" class="nav-tab" id="dockTop" onclick="openPage('topbuyers')">
         <span class="nav-tab-ico">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
-            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
-            <path d="M4 22h16"></path>
-            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
-            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
-            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M7 14H4v7h3v-7zm6.5-5h-3v12h3V9zm6.5-5h-3v17h3V4z"></path>
           </svg>
         </span>
         <span>Top Buyers</span>
       </button>
 
-      <button type="button" class="nav-tab" id="dockAccount" onclick="setDockIndex(3); toggleDrawer(true);">
+      <button type="button" class="nav-tab" id="dockAccount" onclick="openPage('menu')">
         <span class="nav-tab-ico">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
-            <circle cx="12" cy="7" r="4"></circle>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2.5c-4.4 0-8 2.2-8 5v1.5h16V19.5c0-2.8-3.6-5-8-5z"></path>
           </svg>
         </span>
         <span>Account</span>
@@ -899,6 +969,26 @@
   </div>
 
   <script>
+    // Prevent pinch/ctrl zoom & context menu / copy / drag
+    document.addEventListener("contextmenu", e => e.preventDefault());
+    document.addEventListener("copy", e => e.preventDefault());
+    document.addEventListener("cut", e => e.preventDefault());
+    document.addEventListener("dragstart", e => e.preventDefault());
+    document.addEventListener("wheel", e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+    document.addEventListener("keydown", e => {
+      if ((e.ctrlKey || e.metaKey) && ["+", "-", "=", "0"].includes(e.key)) {
+        e.preventDefault();
+      }
+    });
+    let lastTouchEnd = 0;
+    document.addEventListener("touchend", e => {
+      const now = Date.now();
+      if (now - lastTouchEnd <= 300) {
+        e.preventDefault();
+      }
+      lastTouchEnd = now;
+    }, { passive: false });
+
     const SUPABASE_URL = "YOUR_SUPABASE_URL";
     const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
     const hasSb = SUPABASE_URL.startsWith("http") && SUPABASE_ANON_KEY.length > 20;
@@ -909,6 +999,7 @@
       subMm: "",
       subEn: "",
       badge: "",
+      logoImageUrl: "",
       bannerImageUrl: "",
       mlbbImageUrl: "",
       pubgImageUrl: ""
@@ -932,7 +1023,7 @@
       ]
     };
 
-    let state = JSON.parse(localStorage.getItem("sz_exact_layout_v3") || "null") || {
+    let state = JSON.parse(localStorage.getItem("sz_exact_layout_v4") || "null") || {
       accounts: [],
       sessionEmail: null,
       wallet: 0,
@@ -946,9 +1037,10 @@
     let selServer = null;
     let selPkgIdx = 0;
     let checkedIgn = "";
+    let activePage = "home";
 
     function saveState() {
-      localStorage.setItem("sz_exact_layout_v3", JSON.stringify(state));
+      localStorage.setItem("sz_exact_layout_v4", JSON.stringify(state));
       renderAll();
     }
 
@@ -957,21 +1049,66 @@
       return state.accounts.find(a => a.gmail === state.sessionEmail) || null;
     }
 
-    function setDockIndex(idx) {
-      const slider = document.getElementById("dockSlider");
-      if (slider) slider.style.transform = `translateX(${idx * 100}%)`;
-      const tabs = document.querySelectorAll(".bottom-dock .nav-tab");
-      tabs.forEach((t, i) => t.classList.toggle("active", i === idx));
+    function setActiveDock(key) {
+      document.getElementById("dockHome").classList.toggle("active", key === "home");
+      document.getElementById("dockOrders").classList.toggle("active", key === "orders");
+      document.getElementById("dockTop").classList.toggle("active", key === "topbuyers");
+      document.getElementById("dockAccount").classList.toggle("active", key === "menu");
     }
 
-    function toggleDrawer(open) {
-      document.getElementById("drawerScrim").classList.toggle("open", open);
-      document.getElementById("sideDrawer").classList.toggle("open", open);
+    function hideAllViews() {
+      const ids = [
+        "homeView",
+        "pageWallet",
+        "pageOrders",
+        "pageInbox",
+        "pageGiveaway",
+        "pageSupport",
+        "pageTopBuyers",
+        "pageMenu",
+        "serverScreen",
+        "packageScreen"
+      ];
+      ids.forEach(id => document.getElementById(id).classList.add("hidden"));
     }
 
-    function toggleDrawerSupport() {
-      const hidden = document.getElementById("drawerSupportList").classList.toggle("hidden");
-      document.getElementById("drawerSupArrow").textContent = hidden ? "▼" : "▲";
+    function openPage(page) {
+      activePage = page;
+      hideAllViews();
+
+      const map = {
+        wallet: "pageWallet",
+        orders: "pageOrders",
+        inbox: "pageInbox",
+        giveaway: "pageGiveaway",
+        support: "pageSupport",
+        topbuyers: "pageTopBuyers",
+        menu: "pageMenu"
+      };
+
+      const targetId = map[page] || "homeView";
+      document.getElementById(targetId).classList.remove("hidden");
+
+      if (page === "home") {
+        setActiveDock("home");
+      } else if (page === "orders") {
+        setActiveDock("orders");
+      } else if (page === "topbuyers") {
+        setActiveDock("topbuyers");
+      } else if (page === "menu") {
+        setActiveDock("menu");
+      } else {
+        setActiveDock("home");
+      }
+
+      window.scrollTo({ top: 0, behavior: "instant" });
+      renderAll();
+    }
+
+    function backHome() {
+      selGame = null;
+      selServer = null;
+      openPage("home");
     }
 
     function switchAuthTab(mode) {
@@ -1022,27 +1159,6 @@
       saveState();
     }
 
-    function openPanel(tab) {
-      document.getElementById("infoPanel").classList.remove("hidden");
-      document.getElementById("tabWallet").classList.toggle("hidden", tab !== "wallet");
-      document.getElementById("tabOrders").classList.toggle("hidden", tab !== "orders");
-      document.getElementById("tabGiveaway").classList.toggle("hidden", tab !== "giveaway");
-      document.getElementById("tabSupport").classList.toggle("hidden", tab !== "support");
-      document.getElementById("tabNoti").classList.toggle("hidden", tab !== "noti");
-
-      const titles = {
-        wallet: "Wallet",
-        orders: "Track Orders",
-        giveaway: "Giveaway Area",
-        support: "VIP Support",
-        noti: "Notifications"
-      };
-      document.getElementById("infoPanelTitle").textContent = titles[tab] || "Info";
-      renderAll();
-    }
-
-    function closePanel() { document.getElementById("infoPanel").classList.add("hidden"); setDockIndex(0); }
-
     async function submitTopup() {
       const method = document.getElementById("payMethodSel").value;
       const amount = Number(document.getElementById("topupAmtInput").value);
@@ -1066,47 +1182,31 @@
       saveState();
     }
 
-    function setChromeVisible(show) {
-      document.getElementById("topBar").classList.toggle("hidden", !show);
-      document.getElementById("tickerBar").classList.toggle("hidden", !show);
-    }
-
-    function backHome() {
-      selGame = null;
-      selServer = null;
-      document.getElementById("serverScreen").classList.add("hidden");
-      document.getElementById("packageScreen").classList.add("hidden");
-      document.getElementById("homeView").classList.remove("hidden");
-      setChromeVisible(true);
-      setDockIndex(0);
-    }
-
     function openServerScreen(game) {
       selGame = game;
-      document.getElementById("homeView").classList.add("hidden");
-      document.getElementById("packageScreen").classList.add("hidden");
+      hideAllViews();
       document.getElementById("serverScreen").classList.remove("hidden");
-      setChromeVisible(false);
-
+      setActiveDock("home");
       document.getElementById("serverScreenTitle").textContent = game + " — Select Server";
       document.getElementById("serverListContainer").innerHTML = SERVERS[game]
-        .map(s => `<button type="button" class="choice-btn" onclick="openPackageScreen('${s.replace(/'/g, "\\'")}')">▶ ${s}</button>`)
+        .map(s => `<button type="button" class="choice-btn" onclick="openPackageScreen('${s.replace(/'/g, "\'")}')">${s}</button>`)
         .join("");
+      window.scrollTo({ top: 0, behavior: "instant" });
     }
 
     function backServerScreen() {
-      document.getElementById("packageScreen").classList.add("hidden");
+      hideAllViews();
       document.getElementById("serverScreen").classList.remove("hidden");
-      setChromeVisible(false);
+      setActiveDock("home");
     }
 
     function openPackageScreen(server) {
       selServer = server;
       selPkgIdx = 0;
       checkedIgn = "";
-      document.getElementById("serverScreen").classList.add("hidden");
+      hideAllViews();
       document.getElementById("packageScreen").classList.remove("hidden");
-      setChromeVisible(false);
+      setActiveDock("home");
 
       document.getElementById("pkgScreenTitle").textContent = selGame + " Packages";
       document.getElementById("pkgGameServerLabel").textContent = `${selGame} • ${selServer}`;
@@ -1127,6 +1227,7 @@
           </button>
         `)
         .join("");
+      window.scrollTo({ top: 0, behavior: "instant" });
     }
 
     function choosePkg(i) {
@@ -1212,6 +1313,10 @@
         badgeEl.textContent = "";
       }
 
+      if (ADMIN_BANNER_CONFIG.logoImageUrl) {
+        document.getElementById("logoArtSlot").innerHTML =
+          `<img class="seamless-art-img" src="${ADMIN_BANNER_CONFIG.logoImageUrl}" alt="Logo Art" />`;
+      }
       if (ADMIN_BANNER_CONFIG.bannerImageUrl) {
         document.getElementById("bannerArtSlot").innerHTML =
           `<img class="seamless-art-img" src="${ADMIN_BANNER_CONFIG.bannerImageUrl}" alt="Banner Art" />`;
@@ -1280,8 +1385,8 @@
       `).join("") || `<tr><td colspan="5" class="muted">No orders</td></tr>`;
 
       document.getElementById("notiBody").innerHTML = realNotiCount
-        ? state.notis.map(n => `<div style="padding:4px 0;border-bottom:1px solid rgba(212,166,56,0.14);">${n}</div>`).join("")
-        : "No notifications";
+        ? state.notis.map(n => `<div style="padding:6px 0;border-bottom:1px solid rgba(212,166,56,0.14);">${n}</div>`).join("")
+        : "No messages";
     }
 
     renderAll();
