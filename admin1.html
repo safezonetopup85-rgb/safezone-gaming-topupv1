@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SafeZone — Admin 1 (Wallet Verify)</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body { margin: 0; font-family: system-ui, sans-serif; background: #0b1120; color: #f8fafc; padding: 14px; }
+    .wrap { max-width: 820px; margin: auto; }
+    .card { background: #111827; border: 1px solid #334155; border-radius: 10px; padding: 14px; overflow-x: auto; }
+    button { border: none; border-radius: 6px; padding: 6px 10px; font-weight: 700; cursor: pointer; font-size: 12px; }
+    .ok { background: #16a34a; color: #fff; margin-right: 4px; }
+    .no { background: #dc2626; color: #fff; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 10px; min-width: 520px; }
+    th, td { border-bottom: 1px solid #334155; padding: 8px 6px; text-align: left; }
+    .badge { padding: 2px 6px; border-radius: 4px; background: #1e293b; font-size: 11px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h3>Admin 1 — Wallet Top-up Verification</h3>
+  <div class="card">
+    <table>
+      <thead><tr><th>Req ID</th><th>Customer</th><th>Method</th><th>Amount</th><th>Slip</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</div>
+<script>
+  const SUPABASE_URL = "YOUR_SUPABASE_URL";
+  const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+  const hasSb = SUPABASE_URL.startsWith("http") && SUPABASE_ANON_KEY.length > 20;
+  const sb = hasSb ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+  let db = JSON.parse(localStorage.getItem("sz_shared_db") || "null") || { wallet: 0, walletRequests: [], walletHistory: [], notis: [] };
+
+  async function decide(id, approve) {
+    const r = db.walletRequests.find(x => x.id === id);
+    if (!r || r.status !== "PENDING") return;
+    r.status = approve ? "APPROVED" : "REJECTED";
+    if (approve) {
+      db.wallet = (db.wallet || 0) + r.amount;
+      const log = { id: "WH" + Date.now().toString().slice(-6), customer_code: r.customer_code, tx_type: "TOPUP", amount: r.amount, note: r.method + " (" + r.slip_ref + ")" };
+      db.walletHistory.unshift(log);
+      if (hasSb) await sb.from("wallet_history").insert([log]);
+      db.notis.unshift("Wallet approved +" + r.amount.toLocaleString() + " Ks");
+    }
+    if (hasSb) await sb.from("wallet_requests").update({ status: r.status }).eq("id", id);
+    localStorage.setItem("sz_shared_db", JSON.stringify(db));
+    render();
+  }
+
+  function render() {
+    document.getElementById("rows").innerHTML = db.walletRequests.map(r => `
+      <tr>
+        <td>${r.id}</td><td>${r.customer_code}</td><td>${r.method}</td>
+        <td>${Number(r.amount).toLocaleString()} Ks</td><td>${r.slip_ref}</td>
+        <td><span class="badge">${r.status}</span></td>
+        <td>${r.status === "PENDING" ? `<button class="ok" onclick="decide('${r.id}',true)">Approve</button><button class="no" onclick="decide('${r.id}',false)">Reject</button>` : "-"}</td>
+      </tr>
+    `).join("") || `<tr><td colspan="7">No wallet requests</td></tr>`;
+  }
+  render();
+</script>
+</body>
+</html>
