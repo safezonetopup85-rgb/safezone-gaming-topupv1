@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SafeZone — Admin 2 (Top-up)</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body { margin: 0; font-family: system-ui, sans-serif; background: #0b1120; color: #f8fafc; padding: 14px; }
+    .wrap { max-width: 820px; margin: auto; }
+    .card { background: #111827; border: 1px solid #334155; border-radius: 10px; padding: 14px; overflow-x: auto; }
+    button { border: none; border-radius: 6px; padding: 6px 10px; font-weight: 700; cursor: pointer; font-size: 12px; background: #16a34a; color: #fff; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 10px; min-width: 520px; }
+    th, td { border-bottom: 1px solid #334155; padding: 8px 6px; text-align: left; }
+    .badge { padding: 2px 6px; border-radius: 4px; background: #1e293b; font-size: 11px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h3>Admin 2 — Top-up Fulfillment</h3>
+  <div class="card">
+    <table>
+      <thead><tr><th>Order ID</th><th>Game</th><th>Server</th><th>Game ID / IGN</th><th>Package</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</div>
+<script>
+  const SUPABASE_URL = "YOUR_SUPABASE_URL";
+  const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+  const hasSb = SUPABASE_URL.startsWith("http") && SUPABASE_ANON_KEY.length > 20;
+  const sb = hasSb ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+  let db = JSON.parse(localStorage.getItem("sz_shared_db") || "null") || { orders: [], notis: [] };
+
+  async function markDone(id) {
+    const o = db.orders.find(x => x.id === id);
+    if (!o) return;
+    o.status = "COMPLETED";
+    if (hasSb) await sb.from("orders").update({ status: "COMPLETED" }).eq("id", id);
+    db.notis.unshift("Order " + id + " completed");
+    localStorage.setItem("sz_shared_db", JSON.stringify(db));
+    render();
+  }
+
+  function render() {
+    document.getElementById("rows").innerHTML = db.orders.map(o => `
+      <tr>
+        <td>${o.id}</td><td>${o.game}</td><td>${o.server_region}</td>
+        <td>${o.game_id}<br><small>${o.ign_preview}</small></td><td>${o.pkg}</td>
+        <td><span class="badge">${o.status}</span></td>
+        <td>${o.status === "READY_FOR_ADMIN2" ? `<button onclick="markDone('${o.id}')">Completed</button>` : "Done"}</td>
+      </tr>
+    `).join("") || `<tr><td colspan="7">No orders</td></tr>`;
+  }
+  render();
+</script>
+</body>
+</html>
