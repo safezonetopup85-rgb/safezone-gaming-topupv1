@@ -7,340 +7,499 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #090d16; --card: #111827; --card-2: #1e293b;
-      --text: #f8fafc; --muted: #94a3b8; --border: #334155;
-      --accent: #38bdf8; --primary: #2563eb; --success: #16a34a; --warn: #f59e0b;
+      --bg: #0c0a09;
+      --card: #1c1917;
+      --card-2: #292524;
+      --text: #fafaf9;
+      --muted: #a8a29e;
+      --border: #44403c;
+      --accent: #fb923c;
+      --primary: #ea580c;
+      --success: #16a34a;
+      --warn: #eab308;
     }
     [data-theme="light"] {
-      --bg: #f1f5f9; --card: #ffffff; --card-2: #e2e8f0;
-      --text: #0f172a; --muted: #475569; --border: #cbd5e1;
-      --accent: #0284c7; --primary: #1d4ed8; --success: #15803d; --warn: #d97706;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --card-2: #f1f5f9;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --accent: #ea580c;
+      --primary: #c2410c;
+      --success: #15803d;
+      --warn: #d97706;
     }
     * { box-sizing: border-box; }
     body {
-      margin: 0; font-family: system-ui, -apple-system, sans-serif;
-      background: var(--bg); color: var(--text); min-height: 100vh;
-      display: flex; flex-direction: column;
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
     }
 
     /* TOP BAR (Visible only on Home) */
     .topbar {
-      display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      background: var(--card); border-bottom: 1px solid var(--border);
-      padding: 7px 10px; position: sticky; top: 0; z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 7px 10px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
     }
     .top-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
-    .sz-logo {
-      width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0;
-      background: linear-gradient(135deg, #2563eb, #06b6d4);
-      color: #fff; font-weight: 900; font-size: 13px;
-      display: grid; place-items: center; border: 1px solid rgba(255,255,255,0.25);
+    .sz-badge-logo {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, #ea580c, #f59e0b);
+      color: #fff;
+      font-weight: 900;
+      font-size: 12px;
+      display: grid;
+      place-items: center;
+      letter-spacing: -0.5px;
     }
-    .store-name { font-weight: 800; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .top-title {
+      font-weight: 800;
+      font-size: 13px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
     .top-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
 
-    button { border: none; border-radius: 6px; padding: 5px 8px; font-weight: 700; cursor: pointer; font-size: 11.5px; }
-    .mini-btn { background: var(--card-2); color: var(--text); border: 1px solid var(--border); padding: 4px 7px; font-size: 11px; }
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 11.5px;
+    }
+    .pill-chip {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 11px;
+    }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-success { background: var(--success); color: #fff; }
     .btn-warn { background: var(--warn); color: #0f172a; }
     .btn-ghost { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
 
-    .page { max-width: 680px; width: 100%; margin: 0 auto; flex: 1; display: flex; flex-direction: column; padding: 0 12px 16px; }
+    .page {
+      max-width: 680px;
+      width: 100%;
+      margin: 0 auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 0 12px 16px;
+    }
 
     /* Marquee */
     .marquee {
-      margin-top: 8px; background: var(--card); border: 1px solid var(--border);
-      border-radius: 8px; padding: 6px 10px; overflow: hidden; white-space: nowrap;
+      margin-top: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 10px;
+      overflow: hidden;
+      white-space: nowrap;
     }
     .marquee span {
-      display: inline-block; padding-left: 100%;
-      animation: scrollMarquee 18s linear infinite; font-size: 12px; color: var(--accent); font-weight: 600;
+      display: inline-block;
+      padding-left: 100%;
+      animation: marqueeMove 18s linear infinite;
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 600;
     }
-    @keyframes scrollMarquee { 0% { transform: translateX(0); } 100% { transform: translateX(-200%); } }
+    @keyframes marqueeMove {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-200%); }
+    }
 
-    /* Wide Banner for Image + Text */
-    .wide-banner {
-      margin-top: 10px; min-height: 155px; border-radius: 12px; padding: 16px;
-      background: linear-gradient(135deg, rgba(37,99,235,0.32), rgba(14,165,233,0.18)), var(--card);
-      border: 1px solid var(--border); display: flex; flex-direction: column; justify-content: space-between;
+    /* Wide Banner */
+    .banner-box {
+      margin-top: 10px;
+      min-height: 165px;
+      border-radius: 14px;
+      padding: 14px;
+      background: linear-gradient(135deg, rgba(234,88,12,0.28), rgba(245,158,11,0.14)), var(--card);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
-    .banner-img-slot {
-      width: 100%; height: 78px; border-radius: 8px; margin-bottom: 10px;
-      background: rgba(15,23,42,0.45); border: 1px dashed var(--border);
-      display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--muted);
+    .banner-media {
+      width: 100%;
+      height: 88px;
+      border-radius: 10px;
+      background: rgba(0,0,0,0.25);
+      border: 1px dashed var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 10px;
       overflow: hidden;
     }
-    .banner-img-slot img { width: 100%; height: 100%; object-fit: cover; }
+    .banner-media img { width: 100%; height: 100%; object-fit: cover; }
 
-    /* Network / Connection Status bar on Home */
-    .net-bar {
-      margin-top: 8px; font-size: 11.5px; color: var(--muted);
-      display: flex; justify-content: space-between; align-items: center;
+    /* Connection Status on Home */
+    .net-line {
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--muted);
     }
-    .net-ok { color: #22c55e; font-weight: 700; }
-    .net-warn { color: #f59e0b; font-weight: 700; }
-    .net-off { color: #ef4444; font-weight: 700; }
+    .net-good { color: #22c55e; font-weight: 700; }
+    .net-slow { color: #f59e0b; font-weight: 700; }
+    .net-down { color: #ef4444; font-weight: 700; }
 
-    /* Select Game */
-    .section-title { margin: 14px 0 8px; font-size: 13px; font-weight: 800; color: var(--muted); }
-    .game-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .game-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
-      padding: 16px 12px; cursor: pointer; text-align: center;
+    /* Select Game Grid */
+    .section-lbl {
+      margin: 14px 0 8px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--muted);
     }
-    .game-card:hover { border-color: var(--accent); }
+    .game-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .game-tile {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 12px;
+      cursor: pointer;
+      text-align: center;
+    }
+    .game-tile:hover { border-color: var(--accent); }
 
     /* Blank space + Copyright */
-    .blank-space { flex: 1; min-height: 110px; }
-    .copyright {
-      text-align: center; font-size: 11.5px; color: var(--muted);
-      padding-top: 12px; border-top: 1px solid var(--border); margin-top: 16px;
+    .empty-gap { flex: 1; min-height: 115px; }
+    .footer-copy {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--muted);
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      margin-top: 16px;
     }
 
-    /* Full screen sub-pages when Top Bar is hidden */
-    .sub-screen { padding-top: 14px; }
-    .sub-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-top: 10px; }
-    .option-btn {
-      width: 100%; text-align: left; padding: 12px; margin-bottom: 8px;
-      background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 9px; font-size: 13px;
+    /* Sub-screens (Server & Package) */
+    .sub-page { padding-top: 14px; }
+    .sub-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
     }
-    .option-btn:hover { border-color: var(--accent); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .pick-btn {
+      width: 100%;
+      text-align: left;
+      padding: 12px;
+      margin-bottom: 8px;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 13px;
+    }
+    .pick-btn:hover { border-color: var(--accent); }
 
     input, select {
-      width: 100%; padding: 8px 10px; margin: 4px 0 10px; border-radius: 7px;
-      border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 13px;
+      width: 100%;
+      padding: 8px 10px;
+      margin: 4px 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
     }
     .hidden { display: none; }
     .muted { color: var(--muted); font-size: 12px; }
 
     /* Left Drawer Menu */
-    .drawer-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 40; display: none; }
-    .drawer-bg.open { display: block; }
-    .drawer {
-      position: fixed; top: 0; left: -340px; width: 320px; max-width: 90vw; height: 100vh;
-      background: var(--card); border-right: 1px solid var(--border);
-      z-index: 50; padding: 14px; overflow-y: auto; transition: left 0.22s;
+    .drawer-scrim {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      z-index: 40;
+      display: none;
     }
-    .drawer.open { left: 0; }
+    .drawer-scrim.open { display: block; }
+    .drawer-panel {
+      position: fixed;
+      top: 0;
+      left: -340px;
+      width: 320px;
+      max-width: 90vw;
+      height: 100vh;
+      background: var(--card);
+      border-right: 1px solid var(--border);
+      z-index: 50;
+      padding: 14px;
+      overflow-y: auto;
+      transition: left 0.22s;
+    }
+    .drawer-panel.open { left: 0; }
 
-    /* ATM Card Style Member Card */
+    /* ATM Member Card */
     .atm-card {
-      background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 55%, #0369a1 100%);
-      color: #fff; border-radius: 14px; padding: 14px; margin: 10px 0;
-      border: 1px solid rgba(255,255,255,0.22); box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+      background: linear-gradient(135deg, #9a3412 0%, #1c1917 55%, #b45309 100%);
+      color: #fff;
+      border-radius: 14px;
+      padding: 14px;
+      margin: 10px 0;
+      border: 1px solid rgba(255,255,255,0.22);
     }
-    .atm-top { display: flex; justify-content: space-between; align-items: center; font-size: 11px; opacity: 0.9; }
-    .atm-chip { width: 28px; height: 20px; border-radius: 4px; background: #eab308; opacity: 0.9; }
-    .atm-uid { font-family: monospace; font-size: 12px; margin-top: 10px; letter-spacing: 0.5px; color: #bae6fd; }
+    .atm-head { display: flex; justify-content: space-between; align-items: center; font-size: 11px; }
+    .atm-chip { width: 28px; height: 20px; border-radius: 4px; background: #fbbf24; }
+    .atm-uid { font-family: monospace; font-size: 12px; margin-top: 10px; color: #fed7aa; }
     .atm-name { font-size: 15px; font-weight: 800; margin-top: 4px; }
-    .atm-email { font-size: 11.5px; color: #e2e8f0; }
-    .atm-bottom { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 12px; font-size: 12px; }
+    .atm-gmail { font-size: 11.5px; color: #f5f5f4; }
+    .atm-foot { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 12px; font-size: 12px; }
 
     /* Collapsible Support */
-    .collapse-head {
-      width: 100%; display: flex; justify-content: space-between; align-items: center;
-      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
-      padding: 9px 10px; border-radius: 8px; font-size: 12.5px;
+    .acc-btn {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
     }
-    .collapse-body { margin-top: 6px; }
-    .sup-link {
-      display: block; padding: 7px 9px; margin-bottom: 5px; border-radius: 7px;
-      background: var(--card-2); color: var(--text); text-decoration: none; font-size: 12.5px;
+    .acc-list { margin-top: 6px; }
+    .acc-link {
+      display: block;
+      padding: 7px 9px;
+      margin-bottom: 5px;
+      border-radius: 8px;
+      background: var(--card-2);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 12.5px;
     }
 
     table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
     th, td { border-bottom: 1px solid var(--border); padding: 6px 4px; text-align: left; }
-    .badge { padding: 2px 6px; border-radius: 4px; background: var(--card-2); font-size: 11px; }
+    .badge { padding: 2px 6px; border-radius: 5px; background: var(--card-2); font-size: 11px; }
   </style>
 </head>
 <body>
-  <!-- TOP BAR (Shown ONLY on Home screen) -->
-  <header id="homeTopBar" class="topbar">
+  <!-- TOP BAR (Shown ONLY on Home) -->
+  <header id="topBar" class="topbar">
     <div class="top-left">
-      <button class="btn-primary" onclick="openMenu()">☰</button>
-      <div class="sz-logo">SZ</div>
-      <div class="store-name">SafeZone Gaming Store Top-up</div>
+      <button class="btn-primary" onclick="openDrawer()">☰</button>
+      <div class="sz-badge-logo">SZ</div>
+      <div class="top-title" id="brandTitle">SafeZone Gaming Store Top-up</div>
     </div>
     <div class="top-right">
-      <button class="mini-btn" onclick="openTopPanel('wallet')">💰 <span id="topWalletText">0 Ks</span></button>
-      <button class="mini-btn" onclick="openTopPanel('orders')">📜 Orders</button>
-      <button class="mini-btn" onclick="openTopPanel('noti')">🔔 <span id="topNotiText">0</span></button>
+      <button class="pill-chip" onclick="openInfo('wallet')">💰 <span id="topWallet">0 Ks</span> +</button>
+      <button class="pill-chip" onclick="openInfo('orders')">Orders</button>
+      <button class="pill-chip" onclick="openInfo('noti')">🔔 <span id="topNoti">0</span></button>
     </div>
   </header>
 
   <div class="page">
-    <!-- ================= SCREEN 1: HOME ================= -->
-    <div id="screenHome">
+    <!-- ================= HOME SCREEN ================= -->
+    <div id="homeScreen">
       <!-- Marquee -->
       <div class="marquee">
         <span>SafeZone Gaming Store Top-up • Gmail ဖြင့် Account ဝင်ပြီး Wallet ကြိုဖြည့်ထားသော MLBB Diamond &amp; PUBG UC ဝယ်ယူမှု</span>
       </div>
 
       <!-- Wide Banner (Image + Text) -->
-      <div class="wide-banner">
-        <div class="banner-img-slot">
-          <span>Banner Image Area (ပုံထည့်ရန် နေရာ)</span>
+      <div class="banner-box">
+        <div class="banner-media">
+          <span>Banner Image Area (ပုံထည့်ရန်)</span>
         </div>
         <div>
           <strong style="font-size:15px;">SafeZone Gaming Store Top-up</strong>
-          <div class="muted" style="margin-top:3px;">မြန်ဆန်စိတ်ချရသော Diamond &amp; UC Top-up ဝန်ဆောင်မှု — ပုံနှင့်စာ ကြော်ငြာနေရာ</div>
+          <div class="muted" style="margin-top:3px;">ပုံနှင့်စာ ကြော်ငြာနေရာ — MLBB Diamond &amp; PUBG UC</div>
         </div>
       </div>
 
-      <!-- User Connection Status on Home -->
-      <div class="net-bar">
-        <span>Connection Status:</span>
-        <span id="netStatusBadge" class="net-ok">● Online</span>
+      <!-- User Connection Status -->
+      <div class="net-line">
+        <span>Connection:</span>
+        <span id="connBadge" class="net-good">● Online</span>
       </div>
 
-      <!-- Top Panel (Wallet / Order History / Noti) -->
-      <div id="topInfoPanel" class="card hidden">
+      <!-- Wallet / Order History / Noti Panel -->
+      <div id="infoBox" class="card hidden">
         <div style="display:flex;justify-content:space-between;align-items:center;">
-          <strong id="infoPanelTitle">Info</strong>
-          <button class="mini-btn" onclick="closeTopPanel()">✕</button>
+          <strong id="infoHeading">Info</strong>
+          <button class="btn-ghost" onclick="closeInfo()">✕</button>
         </div>
 
-        <div id="subWallet" class="hidden" style="margin-top:8px;">
-          <div>Wallet Balance: <strong id="subWalletAmt">0 Ks</strong></div>
+        <div id="secWallet" class="hidden" style="margin-top:8px;">
+          <div>Balance: <strong id="secWalletBal">0 Ks</strong></div>
           <div class="muted">KPay: 09-123456789 • Wave: 09-987654321</div>
-          <select id="topupMethod"><option value="KPay">KPay</option><option value="WavePay">WavePay</option></select>
-          <input id="topupAmt" type="number" placeholder="ငွေပမာဏ (Ks)" />
-          <input id="topupSlip" placeholder="Slip Ref / Last 6 digits" />
-          <button class="btn-success" style="width:100%;" onclick="submitTopup()">Wallet ဖြည့်ရန် တင်မည်</button>
+          <select id="inMethod"><option value="KPay">KPay</option><option value="WavePay">WavePay</option></select>
+          <input id="inAmt" type="number" placeholder="ငွေပမာဏ (Ks)" />
+          <input id="inSlip" placeholder="Slip Ref / Last 6 digits" />
+          <button class="btn-success" style="width:100%;" onclick="addTopupReq()">Wallet ဖြည့်ရန် တင်မည်</button>
           <div class="muted" style="margin-top:10px;"><strong>Wallet History</strong></div>
-          <table><thead><tr><th>Type</th><th>Amount</th><th>Note</th></tr></thead><tbody id="wHistRows"></tbody></table>
+          <table><thead><tr><th>Type</th><th>Amount</th><th>Note</th></tr></thead><tbody id="tblWalletHist"></tbody></table>
         </div>
 
-        <div id="subOrders" class="hidden" style="margin-top:8px;">
+        <div id="secOrders" class="hidden" style="margin-top:8px;">
           <table>
             <thead><tr><th>Order</th><th>Game / Server</th><th>ID / IGN</th><th>Package</th><th>Status</th></tr></thead>
-            <tbody id="oHistRows"></tbody>
+            <tbody id="tblOrderHist"></tbody>
           </table>
         </div>
 
-        <div id="subNoti" class="hidden" style="margin-top:8px;">
-          <div id="notiRows" class="muted">No notifications</div>
+        <div id="secNoti" class="hidden" style="margin-top:8px;">
+          <div id="listNoti" class="muted">No notifications</div>
         </div>
       </div>
 
       <!-- Select Game -->
-      <div class="section-title">Select Game</div>
+      <div class="section-lbl">Select Game</div>
       <div class="game-grid">
-        <div class="game-card" onclick="enterServerScreen('MLBB')">
+        <div class="game-tile" onclick="openServerPage('MLBB')">
           <strong style="font-size:15px;">MLBB</strong>
           <div class="muted">Mobile Legends Diamonds</div>
         </div>
-        <div class="game-card" onclick="enterServerScreen('PUBG')">
+        <div class="game-tile" onclick="openServerPage('PUBG')">
           <strong style="font-size:15px;">PUBG</strong>
           <div class="muted">PUBG Mobile UC</div>
         </div>
       </div>
 
-      <div class="blank-space"></div>
-
-      <footer class="copyright">
+      <!-- Open Space + Copyright -->
+      <div class="empty-gap"></div>
+      <footer class="footer-copy">
         © SafeZone Gaming Store Top-up. All rights reserved.
       </footer>
     </div>
 
-    <!-- ================= SCREEN 2: SERVER SELECTION (No Top Bar) ================= -->
-    <div id="screenServer" class="sub-screen hidden">
-      <div class="sub-head">
-        <button class="btn-ghost" onclick="goHome()">← Home</button>
-        <strong id="serverScreenTitle">Select Server</strong>
+    <!-- ================= SERVER SCREEN (No Top Bar) ================= -->
+    <div id="serverPage" class="sub-page hidden">
+      <div class="sub-bar">
+        <button class="btn-ghost" onclick="backHome()">← Home</button>
+        <strong id="srvHeading">Select Server</strong>
         <span></span>
       </div>
-      <div class="muted" style="margin-bottom:10px;">Server ခွဲတစ်ခုကို ရွေးချယ်ပါ—</div>
-      <div id="serverListBox"></div>
+      <div class="muted" style="margin-bottom:10px;">Server ခွဲတစ်ခု ရွေးချယ်ပါ—</div>
+      <div id="srvButtons"></div>
     </div>
 
-    <!-- ================= SCREEN 3: PACKAGE & WALLET BUY (No Top Bar) ================= -->
-    <div id="screenPackage" class="sub-screen hidden">
-      <div class="sub-head">
-        <button class="btn-ghost" onclick="backToServerScreen()">← Server</button>
-        <strong id="pkgScreenTitle">Select Package</strong>
-        <span class="muted">Wallet: <strong id="pkgScreenWallet">0 Ks</strong></span>
+    <!-- ================= PACKAGE SCREEN (No Top Bar) ================= -->
+    <div id="packagePage" class="sub-page hidden">
+      <div class="sub-bar">
+        <button class="btn-ghost" onclick="backServer()">← Server</button>
+        <strong id="pkgHeading">Packages</strong>
+        <span class="muted">Wallet: <strong id="pkgWalletBal">0 Ks</strong></span>
       </div>
 
       <div class="card">
-        <div class="muted" id="chosenGameServerLabel">Game • Server</div>
+        <div class="muted" id="pkgSubLabel">Game • Server</div>
 
         <label style="display:block;margin-top:8px;">Player ID</label>
-        <input id="inpPlayerId" placeholder="Player ID ထည့်ပါ" />
+        <input id="txtPid" placeholder="Player ID ထည့်ပါ" />
 
-        <label id="zoneLabel">Zone ID (MLBB)</label>
-        <input id="inpZoneId" placeholder="Zone ID ထည့်ပါ" />
+        <label id="lblZid">Zone ID (MLBB)</label>
+        <input id="txtZid" placeholder="Zone ID ထည့်ပါ" />
 
-        <button class="btn-warn" onclick="runIgnCheck()">Check In-Game Name</button>
-        <div id="ignDisplay" class="muted" style="margin:6px 0;font-weight:700;color:var(--accent);"></div>
+        <button class="btn-warn" onclick="checkIgnName()">Check In-Game Name</button>
+        <div id="txtIgn" class="muted" style="margin:6px 0;font-weight:700;color:var(--accent);"></div>
 
         <label>Package ရွေးချယ်ပါ</label>
-        <div id="packageListBox"></div>
+        <div id="pkgButtons"></div>
 
-        <button class="btn-success" style="width:100%;padding:10px;margin-top:6px;" onclick="buySelectedPackage()">
+        <button class="btn-success" style="width:100%;padding:10px;margin-top:6px;" onclick="payWithWallet()">
           Wallet ဖြင့် ဝယ်ယူမည်
         </button>
-        <div id="pkgBuyMsg" class="muted" style="margin-top:8px;"></div>
+        <div id="txtBuyResult" class="muted" style="margin-top:8px;"></div>
       </div>
     </div>
   </div>
 
   <!-- ================= LEFT MENU DRAWER ================= -->
-  <div id="menuBg" class="drawer-bg" onclick="closeMenu()"></div>
-  <aside id="leftMenu" class="drawer">
+  <div id="drawerScrim" class="drawer-scrim" onclick="closeDrawer()"></div>
+  <aside id="drawerPanel" class="drawer-panel">
     <div style="display:flex;justify-content:space-between;align-items:center;">
       <strong>Menu</strong>
-      <button class="mini-btn" onclick="closeMenu()">✕</button>
+      <button class="btn-ghost" onclick="closeDrawer()">✕</button>
     </div>
 
     <!-- Sign In & Create Account (Gmail only) -->
     <div class="card">
-      <div id="authGuestBox">
+      <div id="guestAuthArea">
         <div style="display:flex;gap:6px;margin-bottom:8px;">
-          <button class="btn-primary" style="flex:1;" id="tabSignIn" onclick="switchAuthTab('signin')">Sign In</button>
-          <button class="btn-ghost" style="flex:1;" id="tabCreate" onclick="switchAuthTab('create')">Create Account</button>
+          <button class="btn-primary" style="flex:1;" id="btnTabLogin" onclick="setAuthMode('login')">Sign In</button>
+          <button class="btn-ghost" style="flex:1;" id="btnTabReg" onclick="setAuthMode('reg')">Create Account</button>
         </div>
 
-        <!-- Sign In with Gmail -->
-        <div id="formSignIn">
-          <input id="loginGmail" type="email" placeholder="Gmail (example@gmail.com)" />
-          <button class="btn-primary" style="width:100%;" onclick="signInGmail()">Sign In with Gmail</button>
+        <div id="boxLogin">
+          <input id="inpLoginMail" type="email" placeholder="Gmail (name@gmail.com)" />
+          <button class="btn-primary" style="width:100%;" onclick="loginGmail()">Sign In with Gmail</button>
         </div>
 
-        <!-- Create Account with Gmail -->
-        <div id="formCreate" class="hidden">
-          <input id="regName" placeholder="Name" />
-          <input id="regGmail" type="email" placeholder="Gmail (example@gmail.com)" />
-          <button class="btn-success" style="width:100%;" onclick="createGmailAccount()">Create Account</button>
+        <div id="boxReg" class="hidden">
+          <input id="inpRegName" placeholder="Name" />
+          <input id="inpRegMail" type="email" placeholder="Gmail (name@gmail.com)" />
+          <button class="btn-success" style="width:100%;" onclick="registerGmail()">Create Account</button>
         </div>
       </div>
 
-      <!-- Signed-in Profile + Log Out -->
-      <div id="authMemberBox" class="hidden">
+      <div id="memberAuthArea" class="hidden">
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <strong>Profile</strong>
-          <button class="mini-btn" onclick="logoutAccount()">Log Out</button>
+          <button class="btn-ghost" onclick="logoutMail()">Log Out</button>
         </div>
-        <input id="editProfName" placeholder="Edit Name" />
-        <button class="btn-primary" style="width:100%;" onclick="updateProfName()">Save Name</button>
+        <input id="inpEditName" placeholder="Edit Name" />
+        <button class="btn-primary" style="width:100%;" onclick="saveName()">Save Name</button>
       </div>
     </div>
 
-    <!-- ATM-Style Member Card (Shown ONLY after Sign In / Create Account) -->
-    <div id="atmMemberCard" class="atm-card hidden">
-      <div class="atm-top">
-        <span>SAFEZONE MEMBER</span>
+    <!-- ATM Member Card (Shown ONLY after Sign In / Create Account) -->
+    <div id="atmCard" class="atm-card hidden">
+      <div class="atm-head">
+        <span>SAFEZONE CARD</span>
         <div class="atm-chip"></div>
       </div>
-      <div class="atm-uid" id="cardUid">UID: SZ-000000</div>
-      <div class="atm-name" id="cardName">Member Name</div>
-      <div class="atm-email" id="cardGmail">user@gmail.com</div>
-      <div class="atm-bottom">
+      <div class="atm-uid" id="atmUid">UID: SZ-000000</div>
+      <div class="atm-name" id="atmName">Member</div>
+      <div class="atm-gmail" id="atmGmail">mail@gmail.com</div>
+      <div class="atm-foot">
         <div>
           <div style="font-size:10px;opacity:0.8;">WALLET</div>
-          <strong id="cardWallet">0 Ks</strong>
+          <strong id="atmWallet">0 Ks</strong>
         </div>
         <div style="text-align:right;">
           <div style="font-size:10px;opacity:0.8;">MEMBER RANK</div>
@@ -351,8 +510,8 @@
 
     <!-- Theme & Language -->
     <div style="display:flex;gap:6px;margin-bottom:10px;">
-      <button class="btn-ghost" style="flex:1;" onclick="toggleDarkLight()">Dark / Light</button>
-      <button class="btn-ghost" style="flex:1;" onclick="toggleMyEn()">EN / MM</button>
+      <button class="btn-ghost" style="flex:1;" onclick="switchTheme()">Dark / Light</button>
+      <button class="btn-ghost" style="flex:1;" onclick="switchLang()">EN / MM</button>
     </div>
 
     <!-- Giveaway -->
@@ -361,18 +520,18 @@
       <div class="muted" style="margin-top:4px;">Telegram Channel တွင် Giveaway အစီအစဉ်များ ကြေညာမည်။</div>
     </div>
 
-    <!-- Collapsible Support (Collapsed by default, expands on click) -->
+    <!-- Collapsible Support -->
     <div class="card">
-      <button class="collapse-head" onclick="toggleSupportCollapse()">
+      <button class="acc-btn" onclick="toggleSupport()">
         <strong>Support</strong>
-        <span id="supArrow">▼</span>
+        <span id="supIcon">▼</span>
       </button>
-      <div id="supportCollapseBody" class="collapse-body hidden">
-        <a class="sup-link" href="https://t.me/your_channel" target="_blank">Telegram Channel</a>
-        <a class="sup-link" href="https://t.me/your_admin" target="_blank">Admin Telegram</a>
-        <a class="sup-link" href="https://facebook.com/your_page" target="_blank">Facebook Page</a>
-        <a class="sup-link" href="https://tiktok.com/@your_page" target="_blank">TikTok</a>
-        <a class="sup-link" href="viber://chat?number=09123456789" target="_blank">Viber</a>
+      <div id="supPanel" class="acc-list hidden">
+        <a class="acc-link" href="https://t.me/your_channel" target="_blank">Telegram Channel</a>
+        <a class="acc-link" href="https://t.me/your_admin" target="_blank">Admin Telegram</a>
+        <a class="acc-link" href="https://facebook.com/your_page" target="_blank">Facebook Page</a>
+        <a class="acc-link" href="https://tiktok.com/@your_page" target="_blank">TikTok</a>
+        <a class="acc-link" href="viber://chat?number=09123456789" target="_blank">Viber</a>
       </div>
     </div>
   </aside>
@@ -383,12 +542,12 @@
     const hasSb = SUPABASE_URL.startsWith("http") && SUPABASE_ANON_KEY.length > 20;
     const sb = hasSb ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
-    const SERVERS_MAP = {
+    const SERVER_LIST = {
       MLBB: ["Global Server", "SG / MY Server", "PH Server", "ID Server"],
       PUBG: ["Global", "KRJP", "SEA"]
     };
 
-    const PACKAGES_MAP = {
+    const PACKAGE_LIST = {
       MLBB: [
         { label: "86 Diamonds - 4,500 Ks", price: 4500 },
         { label: "172 Diamonds - 9,000 Ks", price: 9000 },
@@ -401,9 +560,9 @@
       ]
     };
 
-    let state = JSON.parse(localStorage.getItem("sz_customer_v2") || "null") || {
-      accounts: [],
-      sessionEmail: null,
+    let appData = JSON.parse(localStorage.getItem("sz_mix_customer_v1") || "null") || {
+      users: [],
+      activeGmail: null,
       wallet: 0,
       notis: ["SafeZone Gaming Store Top-up Ready"],
       orders: [],
@@ -411,323 +570,248 @@
       walletHistory: []
     };
 
-    let activeGame = null;
-    let activeServer = null;
-    let selectedPkgIdx = 0;
-    let checkedIgn = "";
+    let curGame = null, curServer = null, curPkgIdx = 0, curIgn = "";
 
-    function saveState() {
-      localStorage.setItem("sz_customer_v2", JSON.stringify(state));
-      renderAll();
+    function saveData() {
+      localStorage.setItem("sz_mix_customer_v1", JSON.stringify(appData));
+      renderUI();
     }
 
-    function getCurrentMember() {
-      if (!state.sessionEmail) return null;
-      return state.accounts.find(a => a.gmail === state.sessionEmail) || null;
+    function curMember() {
+      if (!appData.activeGmail) return null;
+      return appData.users.find(u => u.gmail === appData.activeGmail) || null;
     }
 
-    // Connection status check
-    function updateNetworkStatus() {
-      const el = document.getElementById("netStatusBadge");
+    function checkConn() {
+      const badge = document.getElementById("connBadge");
       if (!navigator.onLine) {
-        el.textContent = "● Offline";
-        el.className = "net-off";
+        badge.textContent = "● Offline";
+        badge.className = "net-down";
         return;
       }
-      const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-      if (conn && (conn.rtt > 450 || ["slow-2g", "2g"].includes(conn.effectiveType))) {
-        el.textContent = "● Slow / Unstable";
-        el.className = "net-warn";
+      const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (c && (c.rtt > 450 || ["slow-2g", "2g"].includes(c.effectiveType))) {
+        badge.textContent = "● Slow";
+        badge.className = "net-slow";
       } else {
-        el.textContent = "● Online";
-        el.className = "net-ok";
+        badge.textContent = "● Online";
+        badge.className = "net-good";
       }
     }
-    window.addEventListener("online", updateNetworkStatus);
-    window.addEventListener("offline", updateNetworkStatus);
+    window.addEventListener("online", checkConn);
+    window.addEventListener("offline", checkConn);
 
-    // Drawer & Panels
-    function openMenu() { document.getElementById("menuBg").classList.add("open"); document.getElementById("leftMenu").classList.add("open"); }
-    function closeMenu() { document.getElementById("menuBg").classList.remove("open"); document.getElementById("leftMenu").classList.remove("open"); }
+    function openDrawer() { document.getElementById("drawerScrim").classList.add("open"); document.getElementById("drawerPanel").classList.add("open"); }
+    function closeDrawer() { document.getElementById("drawerScrim").classList.remove("open"); document.getElementById("drawerPanel").classList.remove("open"); }
 
-    function toggleDarkLight() {
+    function switchTheme() {
       document.documentElement.dataset.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
     }
-    function toggleMyEn() {
-      const el = document.querySelector(".store-name");
+    function switchLang() {
+      const el = document.getElementById("brandTitle");
       el.textContent = el.textContent.includes("Top-up") ? "SafeZone Store • Top-Up" : "SafeZone Gaming Store Top-up";
     }
-
-    function toggleSupportCollapse() {
-      const body = document.getElementById("supportCollapseBody");
-      const arrow = document.getElementById("supArrow");
-      const isHidden = body.classList.toggle("hidden");
-      arrow.textContent = isHidden ? "▼" : "▲";
+    function toggleSupport() {
+      const hidden = document.getElementById("supPanel").classList.toggle("hidden");
+      document.getElementById("supIcon").textContent = hidden ? "▼" : "▲";
     }
 
-    function openTopPanel(kind) {
-      document.getElementById("topInfoPanel").classList.remove("hidden");
-      document.getElementById("subWallet").classList.toggle("hidden", kind !== "wallet");
-      document.getElementById("subOrders").classList.toggle("hidden", kind !== "orders");
-      document.getElementById("subNoti").classList.toggle("hidden", kind !== "noti");
-      document.getElementById("infoPanelTitle").textContent =
-        kind === "wallet" ? "Wallet" : kind === "orders" ? "Order History" : "Notifications";
-      renderAll();
+    function openInfo(type) {
+      document.getElementById("infoBox").classList.remove("hidden");
+      document.getElementById("secWallet").classList.toggle("hidden", type !== "wallet");
+      document.getElementById("secOrders").classList.toggle("hidden", type !== "orders");
+      document.getElementById("secNoti").classList.toggle("hidden", type !== "noti");
+      document.getElementById("infoHeading").textContent =
+        type === "wallet" ? "Wallet" : type === "orders" ? "Order History" : "Notifications";
+      renderUI();
     }
-    function closeTopPanel() { document.getElementById("topInfoPanel").classList.add("hidden"); }
+    function closeInfo() { document.getElementById("infoBox").classList.add("hidden"); }
 
-    // Gmail Sign In / Create Account
-    function switchAuthTab(mode) {
-      document.getElementById("formSignIn").classList.toggle("hidden", mode !== "signin");
-      document.getElementById("formCreate").classList.toggle("hidden", mode !== "create");
-      document.getElementById("tabSignIn").className = mode === "signin" ? "btn-primary" : "btn-ghost";
-      document.getElementById("tabCreate").className = mode === "create" ? "btn-primary" : "btn-ghost";
-      document.getElementById("tabSignIn").style.flex = "1";
-      document.getElementById("tabCreate").style.flex = "1";
-    }
-
-    function isValidGmail(email) {
-      return /^[a-zA-Z0-9._%+-]+@gmail\.com$/i.test(email.trim());
+    function setAuthMode(mode) {
+      document.getElementById("boxLogin").classList.toggle("hidden", mode !== "login");
+      document.getElementById("boxReg").classList.toggle("hidden", mode !== "reg");
+      document.getElementById("btnTabLogin").className = mode === "login" ? "btn-primary" : "btn-ghost";
+      document.getElementById("btnTabReg").className = mode === "reg" ? "btn-primary" : "btn-ghost";
+      document.getElementById("btnTabLogin").style.flex = "1";
+      document.getElementById("btnTabReg").style.flex = "1";
     }
 
-    function createGmailAccount() {
-      const name = document.getElementById("regName").value.trim();
-      const gmail = document.getElementById("regGmail").value.trim().toLowerCase();
-      if (!name) return alert("Name ထည့်ပေးပါ။");
-      if (!isValidGmail(gmail)) return alert("Gmail (@gmail.com) ဖြင့်သာ Account ဖွင့်နိုင်ပါသည်။");
-      if (state.accounts.some(a => a.gmail === gmail)) return alert("ဤ Gmail ဖြင့် Account ရှိပြီးသား ဖြစ်ပါသည်။ Sign In ဝင်ပါ။");
+    function validGmail(m) { return /^[a-zA-Z0-9._%+-]+@gmail\.com$/i.test(m.trim()); }
 
-      const newAcc = {
-        uid: "SZ-" + Math.floor(100000 + Math.random() * 900000),
-        name,
-        gmail
-      };
-      state.accounts.push(newAcc);
-      state.sessionEmail = gmail;
-      state.notis.unshift("Account created & signed in: " + gmail);
-      document.getElementById("regName").value = "";
-      document.getElementById("regGmail").value = "";
-      saveState();
+    function registerGmail() {
+      const name = document.getElementById("inpRegName").value.trim();
+      const gmail = document.getElementById("inpRegMail").value.trim().toLowerCase();
+      if (!name) return alert("Name ထည့်ပါ။");
+      if (!validGmail(gmail)) return alert("Gmail (@gmail.com) သာ ထည့်ပါ။");
+      if (appData.users.some(u => u.gmail === gmail)) return alert("ရှိပြီးသား Gmail ဖြစ်ပါသည်။ Sign In ဝင်ပါ။");
+      appData.users.push({ uid: "SZ-" + Math.floor(100000 + Math.random() * 900000), name, gmail });
+      appData.activeGmail = gmail;
+      appData.notis.unshift("Account created: " + gmail);
+      document.getElementById("inpRegName").value = "";
+      document.getElementById("inpRegMail").value = "";
+      saveData();
     }
 
-    function signInGmail() {
-      const gmail = document.getElementById("loginGmail").value.trim().toLowerCase();
-      if (!isValidGmail(gmail)) return alert("မှန်ကန်သော @gmail.com ထည့်ပေးပါ။");
-      const acc = state.accounts.find(a => a.gmail === gmail);
-      if (!acc) return alert("ဤ Gmail Account မရှိသေးပါ။ Create Account မှ အရင်ဖွင့်ပါ။");
-      state.sessionEmail = acc.gmail;
-      state.notis.unshift("Signed in: " + acc.gmail);
-      document.getElementById("loginGmail").value = "";
-      saveState();
+    function loginGmail() {
+      const gmail = document.getElementById("inpLoginMail").value.trim().toLowerCase();
+      if (!validGmail(gmail)) return alert("@gmail.com မှန်ကန်စွာ ထည့်ပါ။");
+      const u = appData.users.find(x => x.gmail === gmail);
+      if (!u) return alert("Account မရှိသေးပါ။ Create Account မှ အရင်ဖွင့်ပါ။");
+      appData.activeGmail = u.gmail;
+      appData.notis.unshift("Signed in: " + u.gmail);
+      document.getElementById("inpLoginMail").value = "";
+      saveData();
     }
 
-    function logoutAccount() {
-      state.sessionEmail = null;
-      saveState();
+    function logoutMail() { appData.activeGmail = null; saveData(); }
+    function saveName() {
+      const u = curMember();
+      if (!u) return;
+      const n = document.getElementById("inpEditName").value.trim();
+      if (!n) return;
+      u.name = n;
+      appData.notis.unshift("Name updated");
+      saveData();
     }
 
-    function updateProfName() {
-      const acc = getCurrentMember();
-      if (!acc) return;
-      const newName = document.getElementById("editProfName").value.trim();
-      if (!newName) return;
-      acc.name = newName;
-      state.notis.unshift("Profile name updated.");
-      saveState();
-    }
-
-    // Wallet Top-up
-    async function submitTopup() {
-      const method = document.getElementById("topupMethod").value;
-      const amount = Number(document.getElementById("topupAmt").value);
-      const slip = document.getElementById("topupSlip").value.trim();
+    async function addTopupReq() {
+      const method = document.getElementById("inMethod").value;
+      const amount = Number(document.getElementById("inAmt").value);
+      const slip = document.getElementById("inSlip").value.trim();
       if (!amount || amount <= 0 || !slip) return alert("ငွေပမာဏ နဲ့ Slip ထည့်ပါ။");
-
-      const member = getCurrentMember();
-      const ownerTag = member ? `${member.uid} (${member.gmail})` : "Guest";
-      const req = {
-        id: "WR" + Date.now().toString().slice(-6),
-        customer_code: ownerTag,
-        method,
-        amount,
-        slip_ref: slip,
-        status: "PENDING"
-      };
-      state.walletRequests.unshift(req);
+      const m = curMember();
+      const tag = m ? `${m.uid} (${m.gmail})` : "Guest";
+      const req = { id: "WR" + Date.now().toString().slice(-6), customer_code: tag, method, amount, slip_ref: slip, status: "PENDING" };
+      appData.walletRequests.unshift(req);
       if (hasSb) await sb.from("wallet_requests").insert([req]);
-      state.notis.unshift("Wallet top-up submitted: " + amount.toLocaleString() + " Ks");
-      document.getElementById("topupAmt").value = "";
-      document.getElementById("topupSlip").value = "";
-      saveState();
+      appData.notis.unshift("Wallet top-up sent: " + amount.toLocaleString() + " Ks");
+      document.getElementById("inAmt").value = "";
+      document.getElementById("inSlip").value = "";
+      saveData();
     }
 
-    // Screen Navigation (Top bar hidden on Server & Package screens)
-    function setTopBarVisible(visible) {
-      document.getElementById("homeTopBar").classList.toggle("hidden", !visible);
+    // Navigation (Top bar hidden on Server & Package screens)
+    function toggleTopBar(show) { document.getElementById("topBar").classList.toggle("hidden", !show); }
+    function backHome() {
+      curGame = null; curServer = null;
+      document.getElementById("serverPage").classList.add("hidden");
+      document.getElementById("packagePage").classList.add("hidden");
+      document.getElementById("homeScreen").classList.remove("hidden");
+      toggleTopBar(true);
     }
-
-    function goHome() {
-      activeGame = null; activeServer = null;
-      document.getElementById("screenServer").classList.add("hidden");
-      document.getElementById("screenPackage").classList.add("hidden");
-      document.getElementById("screenHome").classList.remove("hidden");
-      setTopBarVisible(true);
-    }
-
-    function enterServerScreen(game) {
-      activeGame = game;
-      document.getElementById("screenHome").classList.add("hidden");
-      document.getElementById("screenPackage").classList.add("hidden");
-      document.getElementById("screenServer").classList.remove("hidden");
-      setTopBarVisible(false);
-      document.getElementById("serverScreenTitle").textContent = game + " — Select Server";
-
-      document.getElementById("serverListBox").innerHTML = SERVERS_MAP[game]
-        .map(srv => `<button class="option-btn" onclick="enterPackageScreen('${srv.replace(/'/g, "\\'")}')">▶ ${srv}</button>`)
+    function openServerPage(game) {
+      curGame = game;
+      document.getElementById("homeScreen").classList.add("hidden");
+      document.getElementById("packagePage").classList.add("hidden");
+      document.getElementById("serverPage").classList.remove("hidden");
+      toggleTopBar(false);
+      document.getElementById("srvHeading").textContent = game + " — Server";
+      document.getElementById("srvButtons").innerHTML = SERVER_LIST[game]
+        .map(s => `<button class="pick-btn" onclick="openPackagePage('${s.replace(/'/g, "\\'")}')">▶ ${s}</button>`)
         .join("");
     }
-
-    function backToServerScreen() {
-      document.getElementById("screenPackage").classList.add("hidden");
-      document.getElementById("screenServer").classList.remove("hidden");
-      setTopBarVisible(false);
+    function backServer() {
+      document.getElementById("packagePage").classList.add("hidden");
+      document.getElementById("serverPage").classList.remove("hidden");
+      toggleTopBar(false);
     }
-
-    function enterPackageScreen(server) {
-      activeServer = server;
-      selectedPkgIdx = 0;
-      checkedIgn = "";
-      document.getElementById("screenServer").classList.add("hidden");
-      document.getElementById("screenPackage").classList.remove("hidden");
-      setTopBarVisible(false);
-
-      document.getElementById("pkgScreenTitle").textContent = activeGame + " Packages";
-      document.getElementById("chosenGameServerLabel").textContent = `${activeGame} • ${activeServer}`;
-      document.getElementById("pkgScreenWallet").textContent = state.wallet.toLocaleString() + " Ks";
-      document.getElementById("zoneLabel").classList.toggle("hidden", activeGame !== "MLBB");
-      document.getElementById("inpZoneId").classList.toggle("hidden", activeGame !== "MLBB");
-      document.getElementById("inpPlayerId").value = "";
-      document.getElementById("inpZoneId").value = "";
-      document.getElementById("ignDisplay").textContent = "";
-      document.getElementById("pkgBuyMsg").textContent = "";
-
-      document.getElementById("packageListBox").innerHTML = PACKAGES_MAP[activeGame]
-        .map((p, idx) => `
-          <button type="button" class="option-btn" id="pkgOpt_${idx}" onclick="selectPkg(${idx})"
-            style="${idx === 0 ? 'border-color:var(--accent);' : ''}">
-            ${p.label}
-          </button>
-        `).join("");
+    function openPackagePage(srv) {
+      curServer = srv; curPkgIdx = 0; curIgn = "";
+      document.getElementById("serverPage").classList.add("hidden");
+      document.getElementById("packagePage").classList.remove("hidden");
+      toggleTopBar(false);
+      document.getElementById("pkgHeading").textContent = curGame + " Packages";
+      document.getElementById("pkgSubLabel").textContent = `${curGame} • ${curServer}`;
+      document.getElementById("pkgWalletBal").textContent = appData.wallet.toLocaleString() + " Ks";
+      document.getElementById("lblZid").classList.toggle("hidden", curGame !== "MLBB");
+      document.getElementById("txtZid").classList.toggle("hidden", curGame !== "MLBB");
+      document.getElementById("txtPid").value = "";
+      document.getElementById("txtZid").value = "";
+      document.getElementById("txtIgn").textContent = "";
+      document.getElementById("txtBuyResult").textContent = "";
+      document.getElementById("pkgButtons").innerHTML = PACKAGE_LIST[curGame]
+        .map((p, i) => `<button type="button" class="pick-btn" id="pBtn_${i}" onclick="choosePkg(${i})" style="${i===0?'border-color:var(--accent);':''}">${p.label}</button>`)
+        .join("");
     }
-
-    function selectPkg(idx) {
-      selectedPkgIdx = idx;
-      PACKAGES_MAP[activeGame].forEach((_, i) => {
-        const btn = document.getElementById("pkgOpt_" + i);
-        if (btn) btn.style.borderColor = i === idx ? "var(--accent)" : "var(--border)";
+    function choosePkg(i) {
+      curPkgIdx = i;
+      PACKAGE_LIST[curGame].forEach((_, idx) => {
+        const b = document.getElementById("pBtn_" + idx);
+        if (b) b.style.borderColor = idx === i ? "var(--accent)" : "var(--border)";
       });
     }
-
-    // Hook for external IGN check API
-    function runIgnCheck() {
-      const pid = document.getElementById("inpPlayerId").value.trim();
-      const zid = document.getElementById("inpZoneId").value.trim();
-      if (!pid) return alert("Player ID ထည့်ပေးပါ။");
-      if (activeGame === "MLBB" && !zid) return alert("MLBB Zone ID ထည့်ပေးပါ။");
-      checkedIgn = activeGame === "MLBB" ? `IGN_${pid.slice(-4)} (${zid})` : `PUBG_${pid.slice(-4)}`;
-      document.getElementById("ignDisplay").textContent = "In-Game Name: " + checkedIgn;
+    function checkIgnName() {
+      const pid = document.getElementById("txtPid").value.trim();
+      const zid = document.getElementById("txtZid").value.trim();
+      if (!pid) return alert("Player ID ထည့်ပါ။");
+      if (curGame === "MLBB" && !zid) return alert("Zone ID ထည့်ပါ။");
+      curIgn = curGame === "MLBB" ? `IGN_${pid.slice(-4)} (${zid})` : `PUBG_${pid.slice(-4)}`;
+      document.getElementById("txtIgn").textContent = "In-Game Name: " + curIgn;
     }
-
-    async function buySelectedPackage() {
-      const pkg = PACKAGES_MAP[activeGame][selectedPkgIdx];
-      if (state.wallet < pkg.price) {
-        const msg = "Wallet လက်ကျန် မလုံလောက်ပါ (" + state.wallet.toLocaleString() + " Ks)။";
-        document.getElementById("pkgBuyMsg").textContent = msg;
-        return alert(msg);
+    async function payWithWallet() {
+      const pkg = PACKAGE_LIST[curGame][curPkgIdx];
+      if (appData.wallet < pkg.price) {
+        const m = "Wallet လက်ကျန် မလုံလောက်ပါ (" + appData.wallet.toLocaleString() + " Ks)။";
+        document.getElementById("txtBuyResult").textContent = m;
+        return alert(m);
       }
+      const pid = document.getElementById("txtPid").value.trim();
+      const zid = document.getElementById("txtZid").value.trim();
+      if (!pid) return alert("Player ID ထည့်ပါ။");
+      if (curGame === "MLBB" && !zid) return alert("Zone ID ထည့်ပါ။");
 
-      const pid = document.getElementById("inpPlayerId").value.trim();
-      const zid = document.getElementById("inpZoneId").value.trim();
-      if (!pid) return alert("Player ID ထည့်ပေးပါ။");
-      if (activeGame === "MLBB" && !zid) return alert("MLBB Zone ID ထည့်ပေးပါ။");
-
-      state.wallet -= pkg.price;
-      const member = getCurrentMember();
-      const ownerTag = member ? `${member.uid} (${member.gmail})` : "Guest";
-      const fullGameId = activeGame === "MLBB" ? `${pid} (${zid})` : pid;
-
-      const order = {
+      appData.wallet -= pkg.price;
+      const m = curMember();
+      const tag = m ? `${m.uid} (${m.gmail})` : "Guest";
+      const fullId = curGame === "MLBB" ? `${pid} (${zid})` : pid;
+      const ord = {
         id: "SZ" + Date.now().toString().slice(-6),
-        customer_code: ownerTag,
-        game: activeGame,
-        server_region: activeServer,
-        game_id: fullGameId,
-        ign_preview: checkedIgn || "Unchecked",
-        pkg: pkg.label,
-        price: pkg.price,
-        status: "READY_FOR_ADMIN2"
+        customer_code: tag, game: curGame, server_region: curServer,
+        game_id: fullId, ign_preview: curIgn || "Unchecked",
+        pkg: pkg.label, price: pkg.price, status: "READY_FOR_ADMIN2"
       };
-
-      const log = {
-        id: "WH" + Date.now().toString().slice(-6),
-        customer_code: ownerTag,
-        tx_type: "PURCHASE",
-        amount: -pkg.price,
-        note: `${order.id} • ${pkg.label}`
-      };
-
-      state.orders.unshift(order);
-      state.walletHistory.unshift(log);
-      if (hasSb) {
-        await sb.from("orders").insert([order]);
-        await sb.from("wallet_history").insert([log]);
-      }
-
-      state.notis.unshift(`Order ${order.id} (${pkg.label}) submitted.`);
-      document.getElementById("pkgBuyMsg").textContent = `Order ${order.id} တင်ပြီးပါပြီ။`;
-      saveState();
+      const hist = { id: "WH" + Date.now().toString().slice(-6), customer_code: tag, tx_type: "PURCHASE", amount: -pkg.price, note: `${ord.id} • ${pkg.label}` };
+      appData.orders.unshift(ord);
+      appData.walletHistory.unshift(hist);
+      if (hasSb) { await sb.from("orders").insert([ord]); await sb.from("wallet_history").insert([hist]); }
+      appData.notis.unshift(`Order ${ord.id} (${pkg.label}) placed.`);
+      document.getElementById("txtBuyResult").textContent = `Order ${ord.id} တင်ပြီးပါပြီ။`;
+      saveData();
     }
 
-    function renderAll() {
-      updateNetworkStatus();
-      document.getElementById("topWalletText").textContent = state.wallet.toLocaleString() + " Ks";
-      document.getElementById("subWalletAmt").textContent = state.wallet.toLocaleString() + " Ks";
-      document.getElementById("pkgScreenWallet").textContent = state.wallet.toLocaleString() + " Ks";
-      document.getElementById("topNotiText").textContent = state.notis.length;
+    function renderUI() {
+      checkConn();
+      document.getElementById("topWallet").textContent = appData.wallet.toLocaleString() + " Ks";
+      document.getElementById("secWalletBal").textContent = appData.wallet.toLocaleString() + " Ks";
+      document.getElementById("pkgWalletBal").textContent = appData.wallet.toLocaleString() + " Ks";
+      document.getElementById("topNoti").textContent = appData.notis.length;
 
-      const member = getCurrentMember();
-      document.getElementById("authGuestBox").classList.toggle("hidden", !!member);
-      document.getElementById("authMemberBox").classList.toggle("hidden", !member);
-      document.getElementById("atmMemberCard").classList.toggle("hidden", !member);
-
-      if (member) {
-        document.getElementById("cardUid").textContent = "UID: " + member.uid;
-        document.getElementById("cardName").textContent = member.name;
-        document.getElementById("cardGmail").textContent = member.gmail;
-        document.getElementById("cardWallet").textContent = state.wallet.toLocaleString() + " Ks";
-        document.getElementById("editProfName").value = member.name;
+      const mem = curMember();
+      document.getElementById("guestAuthArea").classList.toggle("hidden", !!mem);
+      document.getElementById("memberAuthArea").classList.toggle("hidden", !mem);
+      document.getElementById("atmCard").classList.toggle("hidden", !mem);
+      if (mem) {
+        document.getElementById("atmUid").textContent = "UID: " + mem.uid;
+        document.getElementById("atmName").textContent = mem.name;
+        document.getElementById("atmGmail").textContent = mem.gmail;
+        document.getElementById("atmWallet").textContent = appData.wallet.toLocaleString() + " Ks";
+        document.getElementById("inpEditName").value = mem.name;
       }
 
-      document.getElementById("wHistRows").innerHTML = state.walletHistory.map(w => `
+      document.getElementById("tblWalletHist").innerHTML = appData.walletHistory.map(w => `
         <tr><td><span class="badge">${w.tx_type}</span></td><td>${w.amount > 0 ? "+" : ""}${w.amount.toLocaleString()} Ks</td><td>${w.note}</td></tr>
-      `).join("") || `<tr><td colspan="3" class="muted">No wallet history</td></tr>`;
+      `).join("") || `<tr><td colspan="3" class="muted">No records</td></tr>`;
 
-      document.getElementById("oHistRows").innerHTML = state.orders.map(o => `
-        <tr>
-          <td>${o.id}</td>
-          <td>${o.game}<br><span class="muted">${o.server_region}</span></td>
-          <td>${o.game_id}<br><span class="muted">${o.ign_preview}</span></td>
-          <td>${o.pkg}</td>
-          <td><span class="badge">${o.status}</span></td>
-        </tr>
+      document.getElementById("tblOrderHist").innerHTML = appData.orders.map(o => `
+        <tr><td>${o.id}</td><td>${o.game}<br><span class="muted">${o.server_region}</span></td><td>${o.game_id}<br><span class="muted">${o.ign_preview}</span></td><td>${o.pkg}</td><td><span class="badge">${o.status}</span></td></tr>
       `).join("") || `<tr><td colspan="5" class="muted">No orders</td></tr>`;
 
-      document.getElementById("notiRows").innerHTML = state.notis.length
-        ? state.notis.map(n => `<div style="padding:4px 0;border-bottom:1px solid var(--border);">${n}</div>`).join("")
+      document.getElementById("listNoti").innerHTML = appData.notis.length
+        ? appData.notis.map(n => `<div style="padding:4px 0;border-bottom:1px solid var(--border);">${n}</div>`).join("")
         : "No notifications";
     }
 
-    renderAll();
+    renderUI();
   </script>
 </body>
 </html>
